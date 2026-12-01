@@ -16,6 +16,7 @@
     videoTime,
     videoWasPlaying,
     onDownload,
+    onCopyCode,
     onShare,
     onExpand,
     onDimensions,
@@ -29,6 +30,7 @@
     videoTime: { current: number };
     videoWasPlaying: boolean;
     onDownload: () => void;
+    onCopyCode: () => void;
     onShare: () => void;
     onExpand: () => void;
     onDimensions: (width: number, height: number) => void;
@@ -79,7 +81,7 @@
     {:else if kind === "audio"}
       <audio class="chai-result-card__audio" src={result.output.src} controls></audio>
     {:else if kind === "text"}
-      <ResultText text={result.output.src} {streaming} />
+      <ResultText text={result.output.src} {streaming} {onCopyCode} />
     {:else}
       <img class="chai-result-card__image" src={result.output.src} {alt} {onload} />
     {/if}

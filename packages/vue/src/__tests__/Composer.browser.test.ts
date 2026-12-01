@@ -18,6 +18,7 @@ const V_MODEL: Record<string, string> = {
   onFrameRateChange: "onUpdate:frameRate",
   onSpeechVoiceChange: "onUpdate:speechVoice",
   onGenresChange: "onUpdate:genres",
+  onCodeLanguageChange: "onUpdate:codeLanguage",
 };
 
 composerContract(

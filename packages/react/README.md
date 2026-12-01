@@ -126,9 +126,9 @@ how to use the Composer as a plain chat bar for an LLM:
   (default Claude Opus 5 on OpenRouter). Without a `ChaiProvider` or a
   `textEngine`, a mock text engine answers, so wrap your app in
   `<ChaiProvider>` for real replies.
-- **No Model menu:** the suggested lists cover image and video only, so a
-  text request shows no Model menu. To offer a choice of text models, pass
-  your own `models`.
+- **No Model menu:** there's no suggested list for a plain text request,
+  so it shows no Model menu. To offer a choice of text models, pass your
+  own `models`. (Create code, below, has its own suggested list.)
 - **The reply streams** into the `ResultCard` as it's written, and
   `cancel()` stops it, keeping what has arrived.
 
@@ -146,6 +146,31 @@ Aspect ratio menu:
 ```tsx
 <Composer defaultUseCase={{ kind: "image", label: "Image" }} … />
 ```
+
+### Create code
+
+"Create code" is in the `+` menu by default, in its own section. It
+returns text, so it runs on the same text engine as a text request, with
+a Model menu of suggested code models and a Language menu:
+
+```tsx
+const [codeLanguage, setCodeLanguage] = useState<string | null>(null);
+
+<Composer
+  onAttachMenuSelect={(action) => action === "create-code" && setUseCase(CREATE_CODE_USE_CASE)}
+  codeLanguage={codeLanguage}
+  onCodeLanguageChange={setCodeLanguage}
+  …
+/>
+```
+
+- **Language (auto)** is the default. Chai then tells the model to use the
+  language the request names, or the one that suits the task best. A
+  picked language is written into the prompt instead. Pass
+  `codeLanguages` to replace the 15 default languages.
+- **The reply** shows in `ResultCard` with the explanation as text and each
+  code block in its own block, with the language, Copy and syntax colors.
+  Download saves a single block as a file in its language.
 
 ### Several models, several use cases (builder opt-ins, off by default)
 
@@ -270,7 +295,7 @@ latency and cost on your server, where they're accurate.
 
 ### Where the bar sits: `menuPlacement`
 
-Every menu in the bar (the `+` menu, Model, Aspect ratio, Voice, Genre,
+Every menu in the bar (the `+` menu, Model, Aspect ratio, Voice, Genre, Language,
 Frame rate) opens the same way. Tell `Composer` where the bar is docked:
 
 ```tsx
@@ -345,6 +370,7 @@ pass none:
 | Create video from a prompt | `SUGGESTED_TEXT_TO_VIDEO_MODELS` | Fal |
 | Create video from an image | `SUGGESTED_IMAGE_TO_VIDEO_MODELS` | Fal |
 | Edit image | `SUGGESTED_EDIT_MODELS` | Fal |
+| Create code | `SUGGESTED_CODE_MODELS` | OpenRouter |
 | Media analysis, per media kind | `SUGGESTED_ANALYSIS_MODELS` | OpenRouter |
 
 - **Composer** offers the list for the current use case
