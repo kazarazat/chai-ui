@@ -58,6 +58,22 @@ describe("shareMedia", () => {
   });
 });
 
+describe("shareMedia for a text result", () => {
+  it("shares the text itself, not a link", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { share });
+    await expect(shareMedia("Hello there", "text")).resolves.toBe("shared");
+    expect(share).toHaveBeenCalledWith({ text: "Hello there" });
+  });
+
+  it("copies the text where there's no share sheet", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    await expect(shareMedia("Hello there", "text")).resolves.toBe("copied");
+    expect(writeText).toHaveBeenCalledWith("Hello there");
+  });
+});
+
 describe("downloadFilename", () => {
   it("keeps the URL's own extension", () => {
     expect(downloadFilename("r1", "image", "https://cdn.example/out.webp?sig=1")).toBe("image-r1.webp");

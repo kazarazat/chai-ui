@@ -83,6 +83,17 @@ export function resultCardContract(render: Render<ResultCardProps>) {
       expect(writeText).toHaveBeenCalled();
     });
 
+    it("shares a text result's text, not a link, and confirms with Text copied", async () => {
+      // No share sheet here, so Share copies the text itself.
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      const screen = render({ results: [result("t", { output: { src: "A short answer.", kind: "text" } })], prompt: "x", onAction: () => {} });
+      await screen.getByRole("button", { name: "Share" }).click();
+      await expect.element(screen.getByRole("button", { name: "Text copied" })).toBeInTheDocument();
+      expect(writeText).toHaveBeenCalledWith("A short answer.");
+    });
+
     it("flips to show the prompt", async () => {
       const screen = render({ results: [result("r1")], prompt: "a red mug on oak", onAction: () => {} });
       await screen.getByRole("button", { name: "Show details" }).click();

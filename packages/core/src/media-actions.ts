@@ -28,11 +28,13 @@ export async function downloadMedia(src: string, filename: string): Promise<void
 /**
  * The native share sheet where there is one, otherwise the media's URL
  * copied to the clipboard. Says which, so the button can confirm a copy.
+ * A text result's `src` is the text itself, not a link: with `kind`
+ * `"text"`, the text is shared (or copied) instead.
  */
-export async function shareMedia(src: string): Promise<"shared" | "copied" | "none"> {
+export async function shareMedia(src: string, kind?: string): Promise<"shared" | "copied" | "none"> {
   if (navigator.share) {
     try {
-      await navigator.share({ url: src });
+      await navigator.share(kind === "text" ? { text: src } : { url: src });
       return "shared";
     } catch {
       // Dismissed, or not shareable: same as closing a native share sheet.

@@ -163,7 +163,7 @@
   async function share() {
     const r = result!;
     // With no share sheet the link is copied; say so, or the click looks like nothing happened.
-    if (r.output && (await shareMedia(r.output.src)) === "copied") flash((on) => (linkCopied = on));
+    if (r.output && (await shareMedia(r.output.src, r.output.kind)) === "copied") flash((on) => (linkCopied = on));
     report("share", r);
   }
 

@@ -249,7 +249,7 @@ export function ResultCard({
 
   const handleShare = async () => {
     // With no share sheet the link is copied; say so, or the click looks like nothing happened.
-    if (result.output && (await shareMedia(result.output.src)) === "copied") {
+    if (result.output && (await shareMedia(result.output.src, result.output.kind)) === "copied") {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 1500);
     }
@@ -578,7 +578,7 @@ function ResultMedia({
         <ResultIconButton variant="top" label="Download" disabled={disabled} onClick={onDownload}>
           <DownloadIcon />
         </ResultIconButton>
-        <ResultIconButton variant="top" label={linkCopied ? "Link copied" : "Share"} disabled={disabled} onClick={onShare}>
+        <ResultIconButton variant="top" label={linkCopied ? (result.output?.kind === "text" ? "Text copied" : "Link copied") : "Share"} disabled={disabled} onClick={onShare}>
           {linkCopied ? <CheckSymbolIcon /> : <ShareIcon />}
         </ResultIconButton>
         {(isVideo || isImage) && (
