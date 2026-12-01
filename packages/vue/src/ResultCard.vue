@@ -9,6 +9,7 @@ import { computed, nextTick, reactive, ref, watch } from "vue";
 import {
   downloadFilename,
   downloadMedia,
+  downloadText,
   formatAspectRatio,
   formatCost,
   formatDuration,
@@ -16,6 +17,7 @@ import {
   resultCardEvents,
   resultModelLabel,
   shareMedia,
+  textDownload,
   type ChaiEvent,
   type ModelOption,
   type Result,
@@ -148,7 +150,10 @@ function copyPrompt() {
 
 async function download() {
   const r = result.value!;
-  if (r.output) await downloadMedia(r.output.src, downloadFilename(r.id, r.output.kind, r.output.src));
+  // A text result's `src` is the text itself, not a URL: save it as a
+  // file (one code block as code in its language).
+  if (r.output?.kind === "text") downloadText(textDownload(r.id, r.output.src));
+  else if (r.output) await downloadMedia(r.output.src, downloadFilename(r.id, r.output.kind, r.output.src));
   report("download", r);
 }
 
@@ -224,6 +229,7 @@ function onOverlayKeydown(e: KeyboardEvent) {
                 :video-time="videoTime"
                 :video-was-playing="videoWasPlaying"
                 @download="download"
+                @copy-code="act('copy-code')"
                 @share="share"
                 @expand="mediaExpanded = true"
                 @dimensions="(w, h) => (measured = { id: result!.id, width: w, height: h })"

@@ -124,13 +124,14 @@ into the page. Left out, it's `"auto"`: each menu goes where it fits.
 
 ## What's in the package
 
-- **`Composer`**: prompt, attachments, use cases, model and aspect-ratio
-  menus with suggested models, prompt optimization, auto-select routing,
+- **`Composer`**: prompt, attachments, use cases (including Create code,
+  with its Language menu), model and aspect-ratio menus with suggested models, prompt optimization, auto-select routing,
   stop and retry.
 - **`MediaAnalyzer`** + **`useMediaAnalyzer`**: media in, a
   generation-ready prompt out.
 - **`ResultCard`**: one prompt's results, paged, with votes, retry,
-  download, share, details, streaming text and quality-check tags (from
+  download, share, details, streaming text, code blocks with syntax
+  colors and Copy, and quality-check tags (from
   your backend, or the opt-in judge: `useComposer({ judgeModel, judgeChecks })`).
 - **Analytics:** `@event` on every component reports what the
   person does and sees, one `ChaiEvent` each, for any analytics tool:

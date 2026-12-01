@@ -18,6 +18,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   download: [];
+  copyCode: [];
   share: [];
   expand: [];
   dimensions: [width: number, height: number];
@@ -61,7 +62,7 @@ function onImageLoad(e: Event) {
       />
     </template>
     <audio v-else-if="kind === 'audio'" class="chai-result-card__audio" :src="result.output.src" controls />
-    <ResultText v-else-if="kind === 'text'" :text="result.output.src" :streaming="streaming" />
+    <ResultText v-else-if="kind === 'text'" :text="result.output.src" :streaming="streaming" @copy-code="emit('copyCode')" />
     <img v-else class="chai-result-card__image" :src="result.output.src" :alt="alt" @load="onImageLoad" />
 
     <div v-if="!mediaExpanded && !streaming" class="chai-card-top chai-card-top--end">

@@ -28,7 +28,9 @@ import { SearchMenu } from "./primitives/SearchMenu.js";
 import type { ComposerAttachment, ComposerSubmitPayload, ComposerUseCase } from "@chai-ui/core";
 
 export {
+  CREATE_CODE_USE_CASE,
   CREATE_MUSIC_USE_CASE,
+  DEFAULT_CODE_LANGUAGES,
   CREATE_SPEECH_USE_CASE,
   EDIT_IMAGE_USE_CASE,
   TEXT_USE_CASE,
@@ -164,6 +166,11 @@ export interface ComposerProps {
   /** Create music's Genre menu, several at once, from the picked models' `ModelOption.genres`. */
   genres?: string[];
   onGenresChange?: (values: string[]) => void;
+  /** Create code's Language menu: the picked language's `value`, or null for "Auto" (the prompt tells the model to use the language the request names, or the best fit). */
+  codeLanguage?: string | null;
+  onCodeLanguageChange?: (value: string | null) => void;
+  /** Create code's languages. Defaults to `DEFAULT_CODE_LANGUAGES`. */
+  codeLanguages?: ParameterOption<string>[];
   /**
    * Which way the bar's menus open (the + menu, Model, Aspect ratio and the
    * rest). `"above"` for a bar docked to the bottom of the screen, `"below"`
@@ -310,6 +317,9 @@ export function Composer({
   onSpeechVoiceChange,
   genres = [],
   onGenresChange,
+  codeLanguage = null,
+  onCodeLanguageChange,
+  codeLanguages,
   menuPlacement = "auto",
   onSubmit,
   submitError = null,
@@ -350,6 +360,8 @@ export function Composer({
     frameRate,
     speechVoice,
     genres,
+    codeLanguage,
+    codeLanguages,
     submitError,
     submitDisabled,
     submitting,
@@ -661,6 +673,23 @@ export function Composer({
                 onGenresChange(view.toggledGenres(opt.id));
               }}
               searchable={view.genreOptions.length > view.searchableAt}
+              triggerVariant="text"
+              disabled={disabled}
+            />
+          )}
+
+          {view.codeLanguageOptions.length > 0 && onCodeLanguageChange && (
+            <SearchMenu
+              placement={menuPlacement}
+              options={view.codeLanguageOptions.map((o) => ({ id: o.value, label: o.label }))}
+              value={view.offeredCodeLanguage}
+              triggerLabel={view.codeLanguageTriggerLabel}
+              menuLabel="Language"
+              onSelect={(opt) => {
+                onEvent?.(composerEvents.optionPicked("code_language", opt.id || "auto"));
+                onCodeLanguageChange(view.nextCodeLanguage(opt.id));
+              }}
+              searchable={view.codeLanguageOptions.length > view.searchableAt}
               triggerVariant="text"
               disabled={disabled}
             />

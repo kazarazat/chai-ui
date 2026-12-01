@@ -111,6 +111,11 @@
     /** Create music's Genre menu, several at once, from the picked models' `genres`. */
     genres?: string[];
     onGenresChange?: (values: string[]) => void;
+    /** Create code's Language menu: the picked language's `value`, or null for Auto (the prompt tells the model to use the language the request names, or the best fit). */
+    codeLanguage?: string | null;
+    onCodeLanguageChange?: (value: string | null) => void;
+    /** Create code's languages. Defaults to `DEFAULT_CODE_LANGUAGES`. */
+    codeLanguages?: ParameterOption<string>[];
     /**
      * Which way the bar's menus open. "above" for a bar docked to the bottom
      * of the screen, "below" for one docked to the top. "auto" (default)
@@ -274,7 +279,7 @@
   const revertField = (field: ComposerPromptField) => () => props.onEvent?.(composerEvents.enhanceReverted(field));
 
   /** An option menu's pick, reported, then passed to its handler. */
-  function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate", id: string, apply: () => unknown) {
+  function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | "code_language", id: string, apply: () => unknown) {
     props.onEvent?.(composerEvents.optionPicked(option, id));
     apply();
   }
@@ -468,6 +473,20 @@
           triggerVariant="text"
           disabled={props.disabled}
           onSelect={(o) => pickOption("genre", o.id, () => props.onGenresChange?.(view.toggledGenres(o.id)))}
+        />
+      {/if}
+
+      {#if view.codeLanguageOptions.length > 0 && props.onCodeLanguageChange}
+        <SearchMenu
+          placement={menuPlacement}
+          options={view.codeLanguageOptions.map(toMenuOption)}
+          value={view.offeredCodeLanguage}
+          triggerLabel={view.codeLanguageTriggerLabel}
+          menuLabel="Language"
+          searchable={view.codeLanguageOptions.length > view.searchableAt}
+          triggerVariant="text"
+          disabled={props.disabled}
+          onSelect={(o) => pickOption("code_language", o.id || "auto", () => props.onCodeLanguageChange?.(view.nextCodeLanguage(o.id)))}
         />
       {/if}
 

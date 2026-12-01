@@ -5,9 +5,16 @@
  * height it scrolls; while streaming it follows the newest text, unless the
  * person has scrolled up to read, in which case it stays where they are.
  */
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
+import { parseReply } from "@chai-ui/core";
+import CodeBlock from "./CodeBlock.vue";
 
 const props = defineProps<{ text: string; streaming: boolean }>();
+const emit = defineEmits<{ copyCode: [] }>();
+// Plain text stays one paragraph. A reply with code shows its prose as
+// text and each fenced block as a code block, in the model's order.
+const segments = computed(() => parseReply(props.text));
+const hasCode = computed(() => segments.value.some((s) => s.type === "code"));
 const el = ref<HTMLElement>();
 let follow = true;
 
@@ -27,7 +34,21 @@ function onScroll(e: Event) {
 
 <template>
   <!-- aria-busy: screen readers wait for the finished text instead of announcing every chunk. tabindex: keyboard users can scroll a long answer. -->
+  <div
+    v-if="hasCode"
+    ref="el"
+    :class="['chai-result-card__text-output', 'chai-result-card__text-output--code', { 'chai-result-card__text-output--streaming': streaming }]"
+    :aria-busy="streaming"
+    tabindex="0"
+    @scroll="onScroll"
+  >
+    <template v-for="(segment, i) in segments" :key="i">
+      <p v-if="segment.type === 'prose'" class="chai-result-card__prose">{{ segment.text }}</p>
+      <CodeBlock v-else :segment="segment" :streaming="streaming" @copy="emit('copyCode')" />
+    </template>
+  </div>
   <p
+    v-else
     ref="el"
     :class="['chai-result-card__text-output', { 'chai-result-card__text-output--streaming': streaming }]"
     :aria-busy="streaming"

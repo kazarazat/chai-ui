@@ -30,8 +30,13 @@ export {
   SUGGESTED_IMAGE_TO_VIDEO_MODELS,
   SUGGESTED_EDIT_MODELS,
   SUGGESTED_ANALYSIS_MODELS,
+  SUGGESTED_CODE_MODELS,
   suggestedModels,
   promptWithGenres,
+  promptWithCodeLanguage,
+  AUTO_CODE_LANGUAGE_INSTRUCTION,
+  parseReply,
+  highlightCode,
   checkSuggestedModels,
   nextUseCases,
   combinesWithOthers,
@@ -51,6 +56,7 @@ export {
   parseInteractiveResponse,
 } from "@chai-ui/core";
 export type {
+  ReplySegment,
   DroppedMedia,
   EditRegion,
   Evaluation,

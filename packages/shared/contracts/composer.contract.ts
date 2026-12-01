@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "@vitest/browser/context";
 import {
+  CREATE_CODE_USE_CASE,
   CREATE_MUSIC_USE_CASE,
   CREATE_SPEECH_USE_CASE,
   EDIT_IMAGE_USE_CASE,
@@ -441,6 +442,27 @@ export function composerContract(render: Render<ComposerProps>) {
       expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ genres: ["lo-fi", "jazz"] }));
     });
 
+    it("offers Create code's Language menu, sends the picked language, and Auto clears it", async () => {
+      const onSubmit = vi.fn();
+      const screen = controlled<ComposerProps>(
+        render,
+        { value: "a todo list", onChange: () => {}, onSubmit, useCase: CREATE_CODE_USE_CASE, autoSelectModel: true, onModelChange: () => {}, codeLanguage: null, onCodeLanguageChange: () => {} },
+        { onCodeLanguageChange: "codeLanguage" }
+      );
+      await expect.element(screen.getByRole("textbox", { name: "Describe the code to create" })).toBeInTheDocument();
+      await screen.getByRole("button", { name: "Language (auto)", exact: true }).click();
+      await screen.getByRole("button", { name: "Rust", exact: true }).click();
+      await expect.element(screen.getByRole("button", { name: "Rust", expanded: false })).toBeVisible();
+      await screen.getByRole("button", { name: "Submit" }).click();
+      expect(onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({ codeLanguage: "Rust" }));
+
+      await screen.getByRole("button", { name: "Rust", expanded: false }).click();
+      await screen.getByRole("button", { name: "Auto", exact: true }).click();
+      await expect.element(screen.getByRole("button", { name: "Language (auto)", expanded: false })).toBeVisible();
+      await screen.getByRole("button", { name: "Submit" }).click();
+      expect(onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({ codeLanguage: null }));
+    });
+
     it("has no WCAG violations", async () => {
       harness({ value: "a temple", useCase: WORLD, models: [], character: "", onCharacterChange: () => {}, onEnhance: () => {} });
       expect(await wcagViolations(document.querySelector(".chai-composer")!)).toEqual([]);
@@ -580,7 +602,7 @@ export function composerContract(render: Render<ComposerProps>) {
       const onAttachMenuSelect = vi.fn();
       const screen = harness({ onAttachMenuSelect, onAttachmentsChange: () => {} });
       await screen.getByRole("button", { name: "Add media" }).click();
-      for (const item of ["Add media", "Create image", "Create video", "Edit image"]) {
+      for (const item of ["Add media", "Create image", "Create video", "Edit image", "Create code"]) {
         await expect.element(screen.getByRole("menuitem", { name: item })).toBeVisible();
       }
       await screen.getByRole("menuitem", { name: "Create video" }).click();

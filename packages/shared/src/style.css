@@ -1718,6 +1718,146 @@
   }
 }
 
+/* A reply with code: the model's prose as text, each fenced block as a
+   code block (a header with its language and Copy, then the code). */
+.chai-result-card__text-output--code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--chai-space-3);
+  white-space: normal;
+}
+
+.chai-result-card__prose {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.chai-code-block {
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--chai-color-semantic-control-divider);
+  border-radius: var(--chai-radius-md);
+  background: var(--chai-color-semantic-control-surface-raised);
+}
+
+.chai-code-block__header {
+  display: flex;
+  align-items: center;
+  gap: var(--chai-space-2);
+  padding: 0 var(--chai-space-1) 0 var(--chai-space-3);
+  border-bottom: 1px solid var(--chai-color-semantic-control-divider);
+  font-family: var(--chai-type-family-mono);
+  font-size: var(--chai-type-size-label-large);
+  color: var(--chai-color-semantic-control-text);
+}
+
+.chai-code-block__icon {
+  display: inline-flex;
+}
+
+.chai-code-block__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.chai-code-block__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--chai-radius-sm);
+  background: transparent;
+  color: var(--chai-color-semantic-control-text);
+  cursor: pointer;
+}
+
+.chai-code-block__copy:hover {
+  background: var(--chai-color-semantic-control-surface-hover);
+}
+
+.chai-code-block__copy svg {
+  width: 18px;
+  height: 18px;
+}
+
+.chai-code-block__body {
+  margin: 0;
+  padding: var(--chai-space-3);
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  font-family: var(--chai-type-family-mono);
+  font-size: var(--chai-type-size-sm);
+  line-height: 1.6;
+  color: var(--chai-color-semantic-control-text-strong);
+}
+
+/* The page's own code styles (a background, padding, a font) stop here. */
+.chai-code-block code {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+/* Syntax colors, from the code tokens (each meets WCAG AA in both themes). */
+.chai-code-block .hljs-keyword,
+.chai-code-block .hljs-selector-tag,
+.chai-code-block .hljs-doctag {
+  color: var(--chai-color-semantic-code-keyword);
+}
+
+.chai-code-block .hljs-string,
+.chai-code-block .hljs-regexp,
+.chai-code-block .hljs-addition,
+.chai-code-block .hljs-char {
+  color: var(--chai-color-semantic-code-string);
+}
+
+.chai-code-block .hljs-number,
+.chai-code-block .hljs-literal,
+.chai-code-block .hljs-symbol,
+.chai-code-block .hljs-bullet {
+  color: var(--chai-color-semantic-code-number);
+}
+
+.chai-code-block .hljs-title,
+.chai-code-block .hljs-section {
+  color: var(--chai-color-semantic-code-function);
+}
+
+.chai-code-block .hljs-type,
+.chai-code-block .hljs-built_in {
+  color: var(--chai-color-semantic-code-type);
+}
+
+.chai-code-block .hljs-attr,
+.chai-code-block .hljs-attribute,
+.chai-code-block .hljs-name,
+.chai-code-block .hljs-tag,
+.chai-code-block .hljs-property,
+.chai-code-block .hljs-selector-class,
+.chai-code-block .hljs-selector-id,
+.chai-code-block .hljs-variable,
+.chai-code-block .hljs-template-variable {
+  color: var(--chai-color-semantic-code-attribute);
+}
+
+.chai-code-block .hljs-comment,
+.chai-code-block .hljs-quote,
+.chai-code-block .hljs-meta,
+.chai-code-block .hljs-deletion {
+  color: var(--chai-color-semantic-code-comment);
+}
+
 .chai-result-card__spinner {
   width: 32px;
   height: 32px;

@@ -9,6 +9,7 @@
   import {
     downloadFilename,
     downloadMedia,
+    downloadText,
     formatAspectRatio,
     formatCost,
     formatDuration,
@@ -16,6 +17,7 @@
     resultCardEvents,
     resultModelLabel,
     shareMedia,
+    textDownload,
     type ChaiEvent,
     type ModelOption,
     type Result,
@@ -151,7 +153,10 @@
 
   async function download() {
     const r = result!;
-    if (r.output) await downloadMedia(r.output.src, downloadFilename(r.id, r.output.kind, r.output.src));
+    // A text result's `src` is the text itself, not a URL: save it as a
+    // file (one code block as code in its language).
+    if (r.output?.kind === "text") downloadText(textDownload(r.id, r.output.src));
+    else if (r.output) await downloadMedia(r.output.src, downloadFilename(r.id, r.output.kind, r.output.src));
     report("download", r);
   }
 
@@ -235,6 +240,7 @@
               {videoTime}
               {videoWasPlaying}
               onDownload={download}
+              onCopyCode={() => act("copy-code")}
               onShare={share}
               onExpand={() => (mediaExpanded = true)}
               onDimensions={(w, h) => (measured = { id: result.id, width: w, height: h })}

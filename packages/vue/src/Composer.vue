@@ -101,6 +101,11 @@ const props = withDefaults(
     /** Create music's Genre menu, several at once, from the picked models' `genres` (`v-model:genres`). */
     genres?: string[];
     "onUpdate:genres"?: (values: string[]) => void;
+    /** Create code's Language menu (`v-model:code-language`): the picked language's `value`, or null for Auto (the prompt tells the model to use the language the request names, or the best fit). */
+    codeLanguage?: string | null;
+    "onUpdate:codeLanguage"?: (value: string | null) => void;
+    /** Create code's languages. Defaults to `DEFAULT_CODE_LANGUAGES`. */
+    codeLanguages?: ParameterOption<string>[];
     /**
      * Which way the bar's menus open. "above" for a bar docked to the bottom
      * of the screen, "below" for one docked to the top. "auto" (default)
@@ -147,6 +152,7 @@ const props = withDefaults(
     frameRate: null,
     speechVoice: null,
     genres: () => [],
+    codeLanguage: null,
     menuPlacement: "auto",
     submitError: null,
     // Left undefined unless set: Vue would make an absent boolean `false`,
@@ -290,7 +296,7 @@ function onVoiceStart() {
 }
 
 /** An option menu's pick, reported, then passed to its handler. */
-function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate", id: string, apply: () => unknown) {
+function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | "code_language", id: string, apply: () => unknown) {
   props.onEvent?.(composerEvents.optionPicked(option, id));
   apply();
 }
@@ -464,6 +470,19 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate", i
           trigger-variant="text"
           :disabled="disabled"
           @select="pickOption('genre', $event.id, () => props['onUpdate:genres']?.(view.toggledGenres($event.id)))"
+        />
+
+        <SearchMenu
+          :placement="menuPlacement"
+          v-if="view.codeLanguageOptions.length > 0 && props['onUpdate:codeLanguage']"
+          :options="view.codeLanguageOptions.map(toMenuOption)"
+          :value="view.offeredCodeLanguage"
+          :trigger-label="view.codeLanguageTriggerLabel"
+          menu-label="Language"
+          :searchable="view.codeLanguageOptions.length > view.searchableAt"
+          trigger-variant="text"
+          :disabled="disabled"
+          @select="pickOption('code_language', $event.id || 'auto', () => props['onUpdate:codeLanguage']?.(view.nextCodeLanguage($event.id)))"
         />
 
         <SearchMenu

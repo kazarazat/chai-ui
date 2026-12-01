@@ -120,6 +120,59 @@ export function resultCardContract(render: Render<ResultCardProps>) {
       );
       await expect.element(screen.getByText("Once upon a")).toBeVisible();
     });
+
+    const CODE_REPLY = 'Here is a factorial in Python:\n\n```python\ndef factorial(n):\n    return "done"\n```\n\nCall it with a whole number.';
+
+    it("shows a code reply's prose as text and its code in a colored block with the language", async () => {
+      const screen = render({ results: [result("c", { output: { src: CODE_REPLY, kind: "text" } })], prompt: "x", onAction: () => {} });
+      await expect.element(screen.getByText("Here is a factorial in Python:")).toBeVisible();
+      await expect.element(screen.getByText("Call it with a whole number.")).toBeVisible();
+      await expect.element(screen.getByText("Python", { exact: true })).toBeVisible();
+      await expect.poll(() => document.querySelector(".chai-code-block .hljs-keyword")?.textContent).toBe("def");
+      expect(document.querySelector(".chai-code-block .hljs-string")?.textContent).toBe('"done"');
+      // Syntax colors meet contrast in both themes.
+      expect(await wcagViolations()).toEqual([]);
+      document.documentElement.setAttribute("data-chai-theme", "dark");
+      try {
+        expect(await wcagViolations()).toEqual([]);
+      } finally {
+        document.documentElement.removeAttribute("data-chai-theme");
+      }
+    });
+
+    it("copies a block's code, confirms, and reports it", async () => {
+      const onAction = vi.fn();
+      const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+      const r = result("c", { output: { src: CODE_REPLY, kind: "text" } });
+      const screen = render({ results: [r], prompt: "x", onAction });
+      await screen.getByRole("button", { name: "Copy Python code" }).click();
+      expect(writeText).toHaveBeenCalledWith('def factorial(n):\n    return "done"');
+      await expect.element(screen.getByRole("button", { name: "Copied" })).toBeVisible();
+      expect(onAction).toHaveBeenCalledWith("copy-code", r);
+    });
+
+    it("downloads a reply with one code block as a file in its language, with no network request", async () => {
+      const saved: { name: string; type: string }[] = [];
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+        saved.push({ name: this.download, type: this.href.slice(0, 5) });
+      });
+      const fetchSpy = vi.spyOn(window, "fetch");
+      const screen = render({ results: [result("c", { output: { src: CODE_REPLY, kind: "text" } })], prompt: "x", onAction: () => {} });
+      await screen.getByRole("button", { name: "Download" }).click();
+      await expect.poll(() => saved).toEqual([{ name: "code-c.py", type: "blob:" }]);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it("shows a streaming code block as plain code, still in its block", async () => {
+      const screen = render({
+        results: [result("s", { status: "running", output: { src: "Sure:\n```ts\nconst a = 1;", kind: "text" } })],
+        prompt: "x",
+        onAction: () => {},
+      });
+      await expect.element(screen.getByText("TypeScript", { exact: true })).toBeVisible();
+      await expect.element(screen.getByText("const a = 1;")).toBeVisible();
+      expect(document.querySelector(".chai-code-block .hljs-keyword")).toBeNull();
+    });
   });
 
   describe("ResultCard analytics events", () => {

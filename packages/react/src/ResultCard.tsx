@@ -2,6 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import {
   downloadFilename,
   downloadMedia,
+  downloadText,
+  highlightCode,
+  parseReply,
+  textDownload,
   formatAspectRatio,
   formatCost,
   formatDuration,
@@ -12,9 +16,10 @@ import {
   type ChaiEvent,
   type ModelOption,
   type Result,
+  type ReplySegment,
 } from "@chai-ui/core";
 import { Pagination } from "./primitives/Pagination.js";
-import { CheckIcon, CheckSymbolIcon, DownloadIcon, ExpandIcon, ShareIcon, ThumbUpIcon, ThumbDownIcon, RefreshIcon, CopyIcon } from "./icons.js";
+import { CheckIcon, CheckSymbolIcon, DataObjectIcon, DownloadIcon, ExpandIcon, ShareIcon, ThumbUpIcon, ThumbDownIcon, RefreshIcon, CopyIcon } from "./icons.js";
 import { PageSlide, usePageSlide } from "./page-slide.js";
 
 /**
@@ -233,7 +238,10 @@ export function ResultCard({
   };
 
   const handleDownload = async () => {
-    if (result.output) {
+    // A text result's `src` is the text itself, not a URL: save it as a
+    // file (one code block as code in its language).
+    if (result.output?.kind === "text") downloadText(textDownload(result.id, result.output.src));
+    else if (result.output) {
       await downloadMedia(result.output.src, downloadFilename(result.id, result.output.kind, result.output.src));
     }
     act("download", result);
@@ -279,6 +287,7 @@ export function ResultCard({
                   disabled={disabled}
                   mediaExpanded={mediaExpanded}
                   onDownload={handleDownload}
+                  onCopyCode={() => act("copy-code", result)}
                   onShare={handleShare}
                   linkCopied={linkCopied}
                   onExpand={() => setMediaExpanded(true)}
@@ -467,6 +476,7 @@ function ResultMedia({
   disabled,
   mediaExpanded,
   onDownload,
+  onCopyCode,
   onShare,
   linkCopied,
   onExpand,
@@ -480,6 +490,7 @@ function ResultMedia({
   disabled?: boolean;
   mediaExpanded: boolean;
   onDownload: () => void;
+  onCopyCode: () => void;
   onShare: () => void;
   linkCopied: boolean;
   onExpand: () => void;
@@ -549,7 +560,7 @@ function ResultMedia({
       ) : result.output.kind === "audio" ? (
         <audio className="chai-result-card__audio" src={result.output.src} controls />
       ) : result.output.kind === "text" ? (
-        <ResultText text={result.output.src} streaming={streaming} />
+        <ResultText text={result.output.src} streaming={streaming} onCopyCode={onCopyCode} />
       ) : (
         <img
           className="chai-result-card__image"
@@ -587,8 +598,8 @@ function ResultMedia({
  * height it scrolls; while streaming it follows the newest text, unless the
  * person has scrolled up to read, in which case it stays where they are.
  */
-function ResultText({ text, streaming }: { text: string; streaming: boolean }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+function ResultText({ text, streaming, onCopyCode }: { text: string; streaming: boolean; onCopyCode: () => void }) {
+  const ref = useRef<HTMLDivElement & HTMLParagraphElement>(null);
   const followRef = useRef(true);
 
   useEffect(() => {
@@ -596,21 +607,81 @@ function ResultText({ text, streaming }: { text: string; streaming: boolean }) {
     if (el && streaming && followRef.current) el.scrollTop = el.scrollHeight;
   }, [text, streaming]);
 
+  const segments = parseReply(text);
+  const hasCode = segments.some((s) => s.type === "code");
+  const className = `chai-result-card__text-output${hasCode ? " chai-result-card__text-output--code" : ""}${streaming ? " chai-result-card__text-output--streaming" : ""}`;
+  const scrollProps = {
+    ref,
+    className,
+    // Screen readers wait for the finished text instead of announcing every chunk.
+    "aria-busy": streaming,
+    // Keyboard users can scroll a long answer.
+    tabIndex: 0,
+    onScroll: (e: React.UIEvent<HTMLElement>) => {
+      const el = e.currentTarget;
+      followRef.current = el.scrollTop + el.clientHeight >= el.scrollHeight - 24;
+    },
+  };
+
+  // Plain text stays one paragraph. A reply with code shows its prose as
+  // text and each fenced block as a code block, in the model's order.
+  if (!hasCode) return <p {...scrollProps}>{text}</p>;
   return (
-    <p
-      ref={ref}
-      className={`chai-result-card__text-output${streaming ? " chai-result-card__text-output--streaming" : ""}`}
-      // Screen readers wait for the finished text instead of announcing every chunk.
-      aria-busy={streaming}
-      // Keyboard users can scroll a long answer.
-      tabIndex={0}
-      onScroll={(e) => {
-        const el = e.currentTarget;
-        followRef.current = el.scrollTop + el.clientHeight >= el.scrollHeight - 24;
-      }}
-    >
-      {text}
-    </p>
+    <div {...scrollProps}>
+      {segments.map((segment, i) =>
+        segment.type === "prose" ? (
+          <p key={i} className="chai-result-card__prose">
+            {segment.text}
+          </p>
+        ) : (
+          <CodeBlock key={i} segment={segment} streaming={streaming} onCopy={onCopyCode} />
+        )
+      )}
+    </div>
+  );
+}
+
+/** One fenced block: a header with its language and Copy, then the code, colored once the block is complete. */
+function CodeBlock({ segment, streaming, onCopy }: { segment: Extract<ReplySegment, { type: "code" }>; streaming: boolean; onCopy: () => void }) {
+  // The colored HTML belongs to the code it was made from: a block still
+  // streaming, or one whose code changed, shows plain code until it's redone.
+  const [highlighted, setHighlighted] = useState<{ code: string; html: string | null } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const ready = segment.complete && !streaming;
+  const html = ready && highlighted?.code === segment.code ? highlighted.html : null;
+
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    void highlightCode(segment.code, segment.language).then((h) => live && setHighlighted({ code: segment.code, html: h }));
+    return () => {
+      live = false;
+    };
+  }, [ready, segment.code, segment.language]);
+
+  const copy = () => {
+    navigator.clipboard?.writeText(segment.code).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+    onCopy();
+  };
+
+  return (
+    <div className="chai-code-block">
+      <div className="chai-code-block__header">
+        <span className="chai-code-block__icon">
+          <DataObjectIcon />
+        </span>
+        <span className="chai-code-block__language">{segment.label}</span>
+        <button type="button" className="chai-code-block__copy" aria-label={copied ? "Copied" : `Copy ${segment.label} code`} onClick={copy}>
+          {copied ? <CheckSymbolIcon /> : <CopyIcon />}
+        </button>
+      </div>
+      <pre className="chai-code-block__body">
+        {/* highlight.js escapes the code, so its HTML is safe to insert. */}
+        {html ? <code dangerouslySetInnerHTML={{ __html: html }} /> : <code>{segment.code}</code>}
+      </pre>
+    </div>
   );
 }
 
