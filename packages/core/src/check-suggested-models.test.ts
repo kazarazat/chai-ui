@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkSuggestedModels } from "./check-suggested-models.js";
-import { SUGGESTED_ANALYSIS_MODELS, SUGGESTED_FAL_MODELS } from "./suggested-models.js";
+import { SUGGESTED_ANALYSIS_MODELS, SUGGESTED_CODE_MODELS, SUGGESTED_FAL_MODELS } from "./suggested-models.js";
 import { FAL_NAMED_IMAGE_SIZES } from "./engines/fal.js";
 import type { ModelOption } from "./types.js";
 
@@ -33,8 +33,7 @@ function fakeFetch(fal: unknown[], openrouter: unknown[]): typeof fetch {
 
 const allFal = () => [...SUGGESTED_FAL_MODELS.values()].map((m) => falEntry(m));
 const allOpenRouter = () =>
-  Object.values(SUGGESTED_ANALYSIS_MODELS)
-    .flat()
+  [...Object.values(SUGGESTED_ANALYSIS_MODELS).flat(), ...SUGGESTED_CODE_MODELS]
     .map((m) => ({ id: m!.id, architecture: { input_modalities: ["text", "image", "video", "audio"] } }));
 
 describe("checkSuggestedModels", () => {

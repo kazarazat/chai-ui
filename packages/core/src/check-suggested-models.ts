@@ -1,5 +1,5 @@
 import type { MediaKind, ModelOption } from "./types.js";
-import { SUGGESTED_ANALYSIS_MODELS, SUGGESTED_FAL_MODELS } from "./suggested-models.js";
+import { SUGGESTED_ANALYSIS_MODELS, SUGGESTED_CODE_MODELS, SUGGESTED_FAL_MODELS } from "./suggested-models.js";
 import { FAL_NAMED_IMAGE_SIZES } from "./engines/fal.js";
 
 /** One way a provider no longer matches a suggested model. */
@@ -34,9 +34,13 @@ export interface SuggestedModelsCheck {
 export async function checkSuggestedModels(options: { fetchImpl?: typeof fetch } = {}): Promise<SuggestedModelsCheck> {
   const fetchImpl: typeof fetch = (input, init) => (options.fetchImpl ?? fetch)(input, init);
   const fal = [...SUGGESTED_FAL_MODELS.values()];
-  const analysis = Object.entries(SUGGESTED_ANALYSIS_MODELS).flatMap(([kind, models]) =>
-    (models ?? []).map((model) => ({ kind: kind as MediaKind, model }))
-  );
+  const analysis = [
+    ...Object.entries(SUGGESTED_ANALYSIS_MODELS).flatMap(([kind, models]) =>
+      (models ?? []).map((model) => ({ kind: kind as MediaKind, model }))
+    ),
+    // Code models get screenshots as well as text.
+    ...SUGGESTED_CODE_MODELS.map((model) => ({ kind: "image" as MediaKind, model })),
+  ];
   const problems = [...(await checkFal(fal, fetchImpl)), ...(await checkOpenRouter(analysis, fetchImpl))];
   return { ok: problems.length === 0, checked: fal.length + analysis.length, problems };
 }

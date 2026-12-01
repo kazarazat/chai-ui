@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { CREATE_MUSIC_USE_CASE, CREATE_SPEECH_USE_CASE, EDIT_IMAGE_USE_CASE, TEXT_USE_CASE } from "./composer.js";
+import { CREATE_CODE_USE_CASE, CREATE_MUSIC_USE_CASE, CREATE_SPEECH_USE_CASE, DEFAULT_CODE_LANGUAGES, EDIT_IMAGE_USE_CASE, TEXT_USE_CASE } from "./composer.js";
 import {
   composerAttachmentsFromFiles,
   composerAttachMenuItems,
@@ -9,7 +9,7 @@ import {
   nextUseCases,
 } from "./composer-view.js";
 import { regionColor } from "./region-edit.js";
-import { SUGGESTED_IMAGE_MODELS, SUGGESTED_TEXT_TO_VIDEO_MODELS } from "./suggested-models.js";
+import { SUGGESTED_CODE_MODELS, SUGGESTED_IMAGE_MODELS, SUGGESTED_TEXT_TO_VIDEO_MODELS } from "./suggested-models.js";
 import type { ModelOption } from "./types.js";
 
 const IMAGE = { kind: "image" as const, label: "Image" };
@@ -164,6 +164,16 @@ describe("Composer helpers", () => {
     expect(dividers(["add-media", "create-image", "edit-image"])).toEqual(["add-media"]);
   });
 
+  it("shows Create code by default, in its own group between visual media and audio", () => {
+    const all = { canAddMedia: true, canSelect: true };
+    const items = composerAttachMenuItems(undefined, all);
+    expect(items.map((i) => i.action)).toEqual(["add-media", "create-image", "create-video", "edit-image", "create-code"]);
+    expect(items.filter((i) => i.divider).map((i) => i.action)).toEqual(["add-media", "edit-image"]);
+    // With audio after it, Create code's group closes with its own divider.
+    const withAudio = composerAttachMenuItems(["create-image", "create-code", "create-music"], all);
+    expect(withAudio.filter((i) => i.divider).map((i) => i.action)).toEqual(["create-image", "create-code"]);
+  });
+
   it("shows Create world only when the builder lists it", () => {
     const all = { canAddMedia: true, canSelect: true };
     expect(composerAttachMenuItems(undefined, all).map((i) => i.action)).not.toContain("create-world");
@@ -236,11 +246,51 @@ describe("Composer helpers", () => {
     expect(one.payload()).not.toHaveProperty("speechVoice");
   });
 
+  it("offers Create code's Language menu, with Auto first, and writes the pick into the payload", () => {
+    const base = { value: "a todo list", onChange: () => {}, useCase: CREATE_CODE_USE_CASE };
+    const none = composerView(base);
+    expect(none.placeholder).toBe("Describe the code to create");
+    expect(none.codeLanguageOptions[0]).toEqual({ value: "", label: "Auto" });
+    expect(none.codeLanguageOptions.slice(1)).toEqual(DEFAULT_CODE_LANGUAGES);
+    expect(none.codeLanguageTriggerLabel).toBe("Language (auto)");
+    expect(none.offeredCodeLanguage).toBe("");
+    expect(none.payload().codeLanguage).toBeNull();
+    expect(none.nextCodeLanguage("")).toBeNull();
+    expect(none.nextCodeLanguage("rust")).toBe("rust");
+
+    const rust = composerView({ ...base, codeLanguage: "rust" });
+    expect(rust.codeLanguageTriggerLabel).toBe("Rust");
+    expect(rust.offeredCodeLanguage).toBe("rust");
+    expect(rust.payload().codeLanguage).toBe("Rust");
+
+    // The builder's own list replaces the default; a pick outside it is never sent.
+    const own = composerView({ ...base, codeLanguages: [{ value: "elixir", label: "Elixir" }], codeLanguage: "rust" });
+    expect(own.codeLanguageOptions.map((o) => o.label)).toEqual(["Auto", "Elixir"]);
+    expect(own.payload().codeLanguage).toBeNull();
+
+    // Other use cases show no Language menu and send no language.
+    const image = composerView({ ...base, useCase: IMAGE, codeLanguage: "rust" });
+    expect(image.codeLanguageOptions).toEqual([]);
+    expect(image.payload()).not.toHaveProperty("codeLanguage");
+  });
+
+  it("suggests code models for Create code, with a Model menu and auto-select like other use cases", () => {
+    const base = { value: "a todo list", onChange: () => {}, useCase: CREATE_CODE_USE_CASE, onModelChange: () => {} };
+    const view = composerView(base);
+    expect(view.modelMenus[0]!.options).toEqual(SUGGESTED_CODE_MODELS);
+    expect(view.isSubmitDisabled).toBe(true);
+    expect(composerView({ ...base, autoSelectModel: true }).isSubmitDisabled).toBe(false);
+    expect(view.enhanceMode).toBe("text-to-code");
+    expect(view.useCaseKey).toBe("text:code");
+    // A plain text request still gets no model list.
+    expect(composerView({ ...base, useCase: TEXT_USE_CASE }).modelMenus).toEqual([]);
+  });
+
   it("combines only Image and Video: any other use case runs alone", () => {
     const WORLD = { kind: "world" as const, label: "World" };
     expect(nextUseCases([IMAGE], VIDEO)).toEqual([IMAGE, VIDEO]);
     expect(nextUseCases([IMAGE, VIDEO], { kind: "video", label: "Clip" })).toEqual([IMAGE, { kind: "video", label: "Clip" }]);
-    for (const alone of [CREATE_MUSIC_USE_CASE, CREATE_SPEECH_USE_CASE, EDIT_IMAGE_USE_CASE, WORLD]) {
+    for (const alone of [CREATE_MUSIC_USE_CASE, CREATE_SPEECH_USE_CASE, EDIT_IMAGE_USE_CASE, CREATE_CODE_USE_CASE, WORLD]) {
       expect(nextUseCases([IMAGE, VIDEO], alone)).toEqual([alone]);
       expect(nextUseCases([alone], IMAGE)).toEqual([IMAGE]);
     }

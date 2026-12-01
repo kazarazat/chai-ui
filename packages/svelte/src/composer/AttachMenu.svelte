@@ -8,6 +8,7 @@
   import {
     AttachFileIcon,
     CloseSymbolIcon,
+    CodeIcon,
     ContentCutIcon,
     GlobeIcon,
     ImageIcon,
@@ -46,6 +47,7 @@
     "edit-image": ContentCutIcon,
     "create-speech": VolumeUpIcon,
     "create-music": MusicNoteIcon,
+    "create-code": CodeIcon,
   };
   let open = $state(false);
   let above = $state(false);

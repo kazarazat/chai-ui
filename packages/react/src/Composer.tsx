@@ -1047,6 +1047,7 @@ const ATTACH_MENU_ICONS: Record<ComposerAttachMenuAction, React.ReactNode> = {
   "edit-image": <ContentCutIcon />,
   "create-speech": <VolumeUpIcon />,
   "create-music": <MusicNoteIcon />,
+  "create-code": <CodeIcon />,
 };
 
 /**
@@ -1397,6 +1398,17 @@ function ImageIcon() {
     <svg viewBox="0 -960 960 960" aria-hidden="true">
       <path
         d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm56-97h489L578-473 446-302l-93-127-117 152Zm-56 97v-600 600Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function CodeIcon() {
+  return (
+    <svg viewBox="0 -960 960 960" aria-hidden="true">
+      <path
+        d="M320-242 80-482l242-242 43 43-199 199 197 197-43 43Zm318 2-43-43 199-199-197-197 43-43 240 240-242 242Z"
         fill="currentColor"
       />
     </svg>

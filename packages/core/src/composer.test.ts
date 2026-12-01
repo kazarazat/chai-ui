@@ -3,6 +3,8 @@ import {
   buildEnhancePrompt,
   createComposerStore,
   engineCallInputs,
+  AUTO_CODE_LANGUAGE_INSTRUCTION,
+  CREATE_CODE_USE_CASE,
   CREATE_MUSIC_USE_CASE,
   CREATE_SPEECH_USE_CASE,
   DEFAULT_MODEL_ID,
@@ -127,6 +129,19 @@ describe("createComposerStore", () => {
     expect(text.mock.calls[0]![0].modelId).toBe("llm-1");
     expect(media).not.toHaveBeenCalled();
     expect(result.current.run?.results[0]!.output).toEqual({ src: "Hello!", kind: "text" });
+  });
+
+  it("sends Create code to the text engine with the picked model and language", async () => {
+    const media = vi.fn();
+    const text = vi.fn().mockResolvedValue({ src: "fn main() {}", kind: "text" as const });
+    const { result } = setup({ engine: fakeEngine(media), textEngine: fakeEngine(text), textModel: "llm-1" });
+    const selections = [{ useCase: CREATE_CODE_USE_CASE, modelIds: ["openai/gpt-5.3-codex"], models: [] }];
+
+    result.current.submit(payload({ useCase: CREATE_CODE_USE_CASE, value: "a todo list", codeLanguage: "Rust", selections }));
+    await vi.waitFor(() => expect(result.current.run?.results[0]!.status).toBe("done"));
+    expect(result.current.run?.request.mode).toBe("text-to-code");
+    expect(text.mock.calls[0]![0]).toMatchObject({ modelId: "openai/gpt-5.3-codex", prompt: "a todo list\n\nLanguage: Rust" });
+    expect(media).not.toHaveBeenCalled();
   });
 
   it("falls back to a mock text engine when no text or reasoning engine is set", async () => {
@@ -327,6 +342,13 @@ describe("createComposerStore", () => {
     await result.current.enhance!("a mug");
     expect(reason.mock.calls[0]![0].prompt).toBe(`${buildEnhancePrompt("a mug")}\n\nKeep it warm.`);
     expect(buildEnhancePrompt("a mug")).toContain("an image-generation prompt");
+  });
+
+  it("words Enhance for code so it keeps the person's language and never adds one", () => {
+    const prompt = buildEnhancePrompt("a todo list in Go", "text-to-code");
+    expect(prompt).toContain("request for code");
+    expect(prompt).toContain("Keep any language or framework it names, and don't add one.");
+    expect(prompt.endsWith("a todo list in Go")).toBe(true);
   });
 
   it("words Enhance's instruction for the last run's kind: video, then text", async () => {
@@ -769,5 +791,15 @@ describe("engineCallInputs", () => {
       aspectRatio: null,
       voice: "eve",
     });
+  });
+
+  it("writes Create code's language into the prompt, or on Auto the instruction to choose one", () => {
+    const code = { useCase: { kind: "text" as const, label: "Code", code: true }, modelIds: ["c"], models: [] };
+    const base = { value: "a todo list ", attachments: [], aspectRatio: null, modelId: "c", autoSelectModel: false, selections: [code] };
+    expect(engineCallInputs({ ...base, codeLanguage: "Rust" } as ComposerSubmitPayload, code).prompt).toBe("a todo list\n\nLanguage: Rust");
+    expect(engineCallInputs({ ...base, codeLanguage: null } as ComposerSubmitPayload, code).prompt).toBe(`a todo list\n\n${AUTO_CODE_LANGUAGE_INSTRUCTION}`);
+    // Only a code use case reads it.
+    const text = { ...code, useCase: { kind: "text" as const, label: "Text" } };
+    expect(engineCallInputs({ ...base, codeLanguage: "Rust" } as ComposerSubmitPayload, text).prompt).toBe("a todo list ");
   });
 });

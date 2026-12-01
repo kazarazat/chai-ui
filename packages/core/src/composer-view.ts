@@ -4,12 +4,15 @@
  */
 import type { ComposerAttachment, ComposerSelection, ComposerSubmitPayload, ComposerUseCase } from "./composer.js";
 import { uniqueId } from "./unique-id.js";
-import { TEXT_USE_CASE } from "./composer.js";
+import { DEFAULT_CODE_LANGUAGES, TEXT_USE_CASE } from "./composer.js";
 import { readMediaFiles } from "./media-analyzer.js";
 import type { EditRegion } from "./region-edit.js";
 import { deriveGenerationUseCase } from "./run.js";
 import { suggestedModels } from "./suggested-models.js";
 import type { ModelOption, OutputKind, ParameterOption } from "./types.js";
+
+/** The Language menu's "Auto" row: no language picked, so the prompt tells the model to choose one. */
+export const AUTO_CODE_LANGUAGE = "";
 
 /** Which prompt field an Enhance click is for: the bar's prompt, or a world's environment or character. */
 export type ComposerPromptField = "prompt" | "environment" | "character";
@@ -21,17 +24,18 @@ export type ComposerAttachMenuAction =
   | "create-world"
   | "edit-image"
   | "create-speech"
-  | "create-music";
+  | "create-music"
+  | "create-code";
 
 /**
  * The `+` menu, in order, in groups: attaching, then visual media, then
- * audio. A divider separates two groups that both have items showing. An
- * `optIn` item shows only when `attachMenuActions` lists it.
+ * code, then audio. A divider separates two groups that both have items
+ * showing. An `optIn` item shows only when `attachMenuActions` lists it.
  */
 export const COMPOSER_ATTACH_MENU_ITEMS: {
   action: ComposerAttachMenuAction;
   label: string;
-  group: "attach" | "visual" | "audio";
+  group: "attach" | "visual" | "code" | "audio";
   optIn?: boolean;
 }[] = [
   { action: "add-media", label: "Add media", group: "attach" },
@@ -41,6 +45,8 @@ export const COMPOSER_ATTACH_MENU_ITEMS: {
   // this with their own models and `engineByKind.world`.
   { action: "create-world", label: "Create world", group: "visual", optIn: true },
   { action: "edit-image", label: "Edit image", group: "visual" },
+  // Its own group: later use cases that build software (an agent, an app) join it.
+  { action: "create-code", label: "Create code", group: "code" },
   // No suggested audio models yet: a builder adds these with their own
   // models and `engineByKind.audio`.
   { action: "create-speech", label: "Create speech", group: "audio", optIn: true },
@@ -108,6 +114,10 @@ export interface ComposerViewInput {
   speechVoice?: string | null;
   /** Create music's genres. */
   genres?: string[];
+  /** Create code's picked language (a `value` from `codeLanguages`), or null for any. */
+  codeLanguage?: string | null;
+  /** Create code's Language menu. Defaults to `DEFAULT_CODE_LANGUAGES`. */
+  codeLanguages?: ParameterOption<string>[];
   submitError?: string | null;
   submitDisabled?: boolean;
   submitting?: boolean;
@@ -136,6 +146,8 @@ export function composerView(props: ComposerViewInput) {
     frameRate = null,
     speechVoice = null,
     genres = [],
+    codeLanguage = null,
+    codeLanguages = DEFAULT_CODE_LANGUAGES,
     submitError = null,
     submitting = false,
     regions = [],
@@ -160,6 +172,7 @@ export function composerView(props: ComposerViewInput) {
   // but the environment is still needed.
   const world = activeUseCases.some((u) => u.kind === "world");
   const audio = activeUseCases.find((u) => u.kind === "audio")?.audio;
+  const code = activeUseCases.some((u) => u.code);
   const hasImage = attachments.some((a) => a.kind === "image");
   // Every submit needs a prompt: attachments alone don't say what to make,
   // and Chai doesn't guess. An edit's regions count, since each carries its
@@ -179,7 +192,9 @@ export function composerView(props: ComposerViewInput) {
           ? "Type the words to speak"
           : audio === "music"
             ? "Describe the music to create"
-            : "Describe media to create");
+            : code
+              ? "Describe the code to create"
+              : "Describe media to create");
   // The stop icon only appears with somewhere for its click to go.
   const showStop = submitting && Boolean(props.onAbort);
 
@@ -322,6 +337,13 @@ export function composerView(props: ComposerViewInput) {
         ? genreOptions.find((o) => o.value === offeredGenres[0])!.label
         : `${offeredGenres.length} genres`;
 
+  // Create code's languages don't depend on the model. The first row,
+  // "Auto", clears the pick: the prompt then tells the model to use the
+  // language the request names, or the one that suits the task best. A pick
+  // not in the list is shown as Auto and never sent.
+  const pickedLanguage = code ? (codeLanguages.find((o) => o.value === codeLanguage) ?? null) : null;
+  const codeLanguageOptions: ParameterOption<string>[] = code ? [{ value: AUTO_CODE_LANGUAGE, label: "Auto" }, ...codeLanguages] : [];
+
   const selections = (): ComposerSelection[] =>
     activeUseCases.map((u) => ({
       useCase: u,
@@ -337,7 +359,9 @@ export function composerView(props: ComposerViewInput) {
      * belongs to the Model menu it was turned on in, so a new use case
      * starts with its model picked by hand.
      */
-    useCaseKey: pickedUseCases.map((u) => `${u.kind}${u.edit ? ":edit" : ""}${u.audio ? `:${u.audio}` : ""}`).join(","),
+    useCaseKey: pickedUseCases
+      .map((u) => `${u.kind}${u.edit ? ":edit" : ""}${u.audio ? `:${u.audio}` : ""}${u.code ? ":code" : ""}`)
+      .join(","),
     activeUseCases,
     editing,
     isSubmitDisabled,
@@ -388,7 +412,15 @@ export function composerView(props: ComposerViewInput) {
     /** The genres after a row click: that one toggled. */
     toggledGenres: (value: string) =>
       offeredGenres.includes(value) ? offeredGenres.filter((g) => g !== value) : [...offeredGenres, value],
-    /** Past this many options, a Voice or Genre menu gets a search field. */
+    /** Create code's Language menu: "Auto", then the languages. Empty for other use cases. */
+    codeLanguageOptions,
+    /** The menu's checked row: the picked language, or "Auto". */
+    offeredCodeLanguage: pickedLanguage?.value ?? AUTO_CODE_LANGUAGE,
+    /** The closed menu: the picked language's name, or "Language (auto)" so it reads as a language choice. */
+    codeLanguageTriggerLabel: pickedLanguage?.label ?? "Language (auto)",
+    /** What a Language row click sets: its value, or null for "Auto". */
+    nextCodeLanguage: (value: string): string | null => (value === AUTO_CODE_LANGUAGE ? null : value),
+    /** Past this many options, a Voice, Genre or Language menu gets a search field. */
     searchableAt: 10,
     /** The model ids after a row click: the one picked, or with multi-select that one toggled. */
     toggledModelIds: (id: string) => (modelIds.includes(id) ? modelIds.filter((m) => m !== id) : [...modelIds, id]),
@@ -405,6 +437,7 @@ export function composerView(props: ComposerViewInput) {
       ...(world && { character, frameRate: offeredFrameRate }),
       ...(audio === "speech" && { speechVoice: offeredVoice }),
       ...(audio === "music" && { genres: offeredGenres }),
+      ...(code && { codeLanguage: pickedLanguage?.label ?? null }),
     }),
   };
 }

@@ -123,9 +123,24 @@ export const SUGGESTED_ANALYSIS_MODELS: Partial<Record<MediaKind, ModelOption[]>
   ],
 };
 
-/** The suggested Fal models for a generation use case, or none (text requests use the reasoning model). */
+/**
+ * Create code, on OpenRouter (it returns text, so it runs on the reasoning
+ * engine). Each takes images as well as text, so a screenshot to build
+ * from works with any of them.
+ */
+export const SUGGESTED_CODE_MODELS: ModelOption[] = [
+  { id: "anthropic/claude-opus-5.5", label: "Claude Opus 5.5", provider: "Anthropic", speed: "standard" },
+  { id: "openai/gpt-5.3-codex", label: "GPT-5.3-Codex", provider: "OpenAI", speed: "standard" },
+  { id: "google/gemini-3.8-flash", label: "Gemini 3.8 Flash", provider: "Google", speed: "fast" },
+  { id: "moonshotai/kimi-k2.7-code", label: "Kimi K2.7 Code", provider: "Moonshot", speed: "standard" },
+  { id: "deepseek/deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", provider: "DeepSeek", speed: "fast" },
+];
+
+/** The suggested models for a generation use case: Fal models for media, OpenRouter for code, and none for a plain text request (it uses the reasoning model). */
 export function suggestedModels(useCase: GenerationUseCase | undefined): ModelOption[] {
   switch (useCase) {
+    case "text-to-code":
+      return SUGGESTED_CODE_MODELS;
     case "text-to-image":
       return SUGGESTED_IMAGE_MODELS;
     case "text-to-video":

@@ -23,3 +23,4 @@ export * from "./evaluation-judge.js";
 export * from "./analytics-events.js";
 export * from "./side-panel.js";
 export * from "./interactive-response.js";
+export * from "./code-reply.js";
