@@ -35,7 +35,7 @@ export type ChaiEvent =
   | { name: "chai_composer_auto_select_toggled"; properties: { on: boolean } }
   | {
       name: "chai_composer_option_picked";
-      properties: { option: "aspect_ratio" | "voice" | "genre" | "frame_rate"; value: string };
+      properties: { option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | "code_language"; value: string };
     }
   | { name: "chai_composer_enhance_clicked"; properties: { field: ComposerPromptField; prompt_length: number } }
   | { name: "chai_composer_enhance_reverted"; properties: { field: ComposerPromptField } }
@@ -131,7 +131,7 @@ export const composerEvents = {
     properties: { use_case: useCase, model_id: modelId },
   }),
   autoSelectToggled: (on: boolean): ChaiEvent => ({ name: "chai_composer_auto_select_toggled", properties: { on } }),
-  optionPicked: (option: "aspect_ratio" | "voice" | "genre" | "frame_rate", value: string | number): ChaiEvent => ({
+  optionPicked: (option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | "code_language", value: string | number): ChaiEvent => ({
     name: "chai_composer_option_picked",
     properties: { option, value: String(value) },
   }),

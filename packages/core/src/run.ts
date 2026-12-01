@@ -143,13 +143,16 @@ export function cancelResult(run: Run, resultId: string): Run {
  * use case is `"text-to-speech"` or `"text-to-music"` by its `audio` field,
  * and `undefined` without one. Returns `undefined` for "world" (world
  * models await provider specs). `"text"` is a text request: a reply to
- * the prompt, or a description of the attached media ("vision").
+ * the prompt, or a description of the attached media ("vision"). A `code`
+ * use case is `"text-to-code"`, with or without attachments (a screenshot
+ * to build from is still a request for code).
  */
 export function deriveGenerationUseCase(
-  useCase: { kind: OutputKind; audio?: AudioUseCase } | null | undefined,
+  useCase: { kind: OutputKind; audio?: AudioUseCase; code?: boolean } | null | undefined,
   attachments: DroppedMedia[]
 ): GenerationUseCase | undefined {
   if (!useCase) return undefined;
+  if (useCase.code) return "text-to-code";
   if (useCase.kind === "audio") {
     return useCase.audio === "speech" ? "text-to-speech" : useCase.audio === "music" ? "text-to-music" : undefined;
   }

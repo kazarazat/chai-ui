@@ -44,6 +44,7 @@ behavior as small framework-free stores. No framework, no rendering:
 - `voice-input.ts` — the Composer's voice input: record, send to a speech-to-text model, return the transcript.
 - `result-format.ts` — how `ResultCard` shows a result's details.
 - `media-actions.ts` — download and share for generated media.
+- `code-reply.ts` — code in a text result: `parseReply` (the explanation and fenced blocks), each block's language name and file extension, what Download saves (`textDownload`), and `highlightCode` (highlight.js, loaded on first use).
 - `menu-placement.ts` — which way a component's menus open from their trigger.
 - `media-analyzer.ts` — `createMediaAnalyzerStore`, what `useMediaAnalyzer` wraps.
 - `server/` — `createChaiHandler` (`chai-handler.ts`) and `toNodeHandler` (`node.ts`), exported from `@chai-ui/core/server` (server-only).

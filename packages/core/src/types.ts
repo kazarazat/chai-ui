@@ -170,8 +170,9 @@ export type RegionFormat = "flux-3-boxes" | "text";
  * leaderboard categories at github.com/oolong-tea-2026/arena-ai-leaderboards,
  * so a future model-ranking lookup can join on it directly, plus
  * "text-to-text" for a plain text request (a Composer with no use case
- * picked). That repo has no audio-generation category, so "text-to-speech"
- * and "text-to-music" have nothing to join on yet.
+ * picked) and "text-to-code" for Create code. That repo has no
+ * audio-generation or code category, so "text-to-speech", "text-to-music"
+ * and "text-to-code" have nothing to join on yet.
  */
 export type GenerationUseCase =
   | "text-to-image"
@@ -182,4 +183,5 @@ export type GenerationUseCase =
   | "vision"
   | "text-to-text"
   | "text-to-speech"
-  | "text-to-music";
+  | "text-to-music"
+  | "text-to-code";

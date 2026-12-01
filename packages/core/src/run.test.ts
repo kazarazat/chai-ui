@@ -107,6 +107,12 @@ describe("streamResult", () => {
 });
 
 describe("deriveGenerationUseCase", () => {
+  it("is text-to-code for a code use case, with or without attachments", () => {
+    const code = { kind: "text" as const, code: true };
+    expect(deriveGenerationUseCase(code, [])).toBe("text-to-code");
+    expect(deriveGenerationUseCase(code, [{ src: "x", kind: "image" }])).toBe("text-to-code");
+  });
+
   it("returns undefined when no use case is set", () => {
     expect(deriveGenerationUseCase(null, [])).toBeUndefined();
   });

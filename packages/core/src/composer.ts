@@ -39,7 +39,7 @@ import {
   type EvaluationCheck,
   type JudgePromptInput,
 } from "./evaluation-judge.js";
-import type { AudioUseCase, DroppedMedia, GenerationUseCase, MediaKind, ModelOption, OutputKind } from "./types.js";
+import type { AudioUseCase, DroppedMedia, GenerationUseCase, MediaKind, ModelOption, OutputKind, ParameterOption } from "./types.js";
 
 export interface ComposerAttachment extends DroppedMedia {
   id: string;
@@ -64,6 +64,8 @@ export interface ComposerUseCase {
   edit?: boolean;
   /** For an `"audio"` use case, which audio it creates: spoken words or music. */
   audio?: AudioUseCase;
+  /** A `"text"` use case that asks for code: a Language menu, and the picked language written into the prompt. */
+  code?: boolean;
 }
 
 /** A plain text request — what a submit means when no use case is picked, unless the builder sets `defaultUseCase`. */
@@ -77,6 +79,33 @@ export const CREATE_SPEECH_USE_CASE: ComposerUseCase = { kind: "audio", label: "
 
 /** Music from a description, the attach menu's "Create music". */
 export const CREATE_MUSIC_USE_CASE: ComposerUseCase = { kind: "audio", label: "Music", audio: "music" };
+
+/** Code from a description, the attach menu's "Create code". It returns text, so it runs on the text engine (the reasoning engine by default). */
+export const CREATE_CODE_USE_CASE: ComposerUseCase = { kind: "text", label: "Code", code: true };
+
+/**
+ * Create code's Language menu when the builder passes no `codeLanguages`.
+ * Not tied to a model: any code model writes any of these. With none
+ * picked (Auto), the prompt asks the model to use the language the request
+ * names, or the one that suits the task best.
+ */
+export const DEFAULT_CODE_LANGUAGES: ParameterOption<string>[] = [
+  { value: "typescript", label: "TypeScript" },
+  { value: "javascript", label: "JavaScript" },
+  { value: "python", label: "Python" },
+  { value: "html-css", label: "HTML and CSS" },
+  { value: "sql", label: "SQL" },
+  { value: "java", label: "Java" },
+  { value: "kotlin", label: "Kotlin" },
+  { value: "swift", label: "Swift" },
+  { value: "csharp", label: "C#" },
+  { value: "cpp", label: "C++" },
+  { value: "go", label: "Go" },
+  { value: "rust", label: "Rust" },
+  { value: "php", label: "PHP" },
+  { value: "ruby", label: "Ruby" },
+  { value: "bash", label: "Bash" },
+];
 
 /** One use case to run and the models picked for it. Empty `modelIds` means the engine's default model. */
 export interface ComposerSelection {
@@ -114,6 +143,8 @@ export interface ComposerSubmitPayload {
   speechVoice?: string | null;
   /** The picked genres for Create music, written into the prompt at submit. Undefined for other use cases. */
   genres?: string[];
+  /** The picked language's label for Create code, written into the prompt at submit; null is Auto (the prompt tells the model to choose). Undefined for other use cases. */
+  codeLanguage?: string | null;
 }
 
 /** A music prompt with the picked genres written in: music models take genre as part of the description. */
@@ -122,16 +153,35 @@ export function promptWithGenres(prompt: string, genres: string[]): string {
 }
 
 /**
+ * What Create code adds to the prompt with the Language menu on Auto: a
+ * language named in the request wins, and with none named the model picks
+ * the one that suits the task best.
+ */
+export const AUTO_CODE_LANGUAGE_INSTRUCTION =
+  "Language: use the language or framework this request names. If it names none, choose the most appropriate language for the task.";
+
+/** A code prompt with the picked language written in, or with none picked (Auto), the instruction to choose one. */
+export function promptWithCodeLanguage(prompt: string, language: string | null | undefined): string {
+  return `${prompt.trim()}\n\n${language ? `Language: ${language}` : AUTO_CODE_LANGUAGE_INSTRUCTION}`;
+}
+
+/**
  * The inputs one engine call takes from a submit, for one selection: the
- * prompt as the model reads it (music's genres written in) and the model,
- * aspect ratio and voice when set. The store builds its requests from this,
- * and a builder can show it, so what's displayed is what's sent.
+ * prompt as the model reads it (music's genres or code's language written
+ * in) and the model, aspect ratio and voice when set. The store builds its
+ * requests from this, and a builder can show it, so what's displayed is
+ * what's sent.
  */
 export function engineCallInputs(payload: ComposerSubmitPayload, selection: ComposerSelection) {
   const audio = selection.useCase.audio;
   return {
     modelId: selection.modelIds[0] ?? null,
-    prompt: audio === "music" ? promptWithGenres(payload.value, payload.genres ?? []) : payload.value,
+    prompt:
+      audio === "music"
+        ? promptWithGenres(payload.value, payload.genres ?? [])
+        : selection.useCase.code
+          ? promptWithCodeLanguage(payload.value, payload.codeLanguage)
+          : payload.value,
     aspectRatio: payload.aspectRatio ?? null,
     ...(audio === "speech" && payload.speechVoice ? { voice: payload.speechVoice } : {}),
   };
@@ -283,6 +333,10 @@ export function buildEnhancePrompt(value: string, mode?: GenerationUseCase, fiel
   // The prompt is the script itself: keep the words, only make them read aloud well.
   if (mode === "text-to-speech") {
     return `Edit the following text so it reads naturally when spoken aloud: fix punctuation, and spell out numbers, symbols and abbreviations. Keep the same words and meaning. Reply with only the edited text, nothing else.\n\n${value}`;
+  }
+  // Keep the language the person named: Chai never picks one for them.
+  if (mode === "text-to-code") {
+    return `Rewrite the following request for code to be more detailed and specific, keeping the same intent: what the code should do, its inputs and outputs, and any constraints. Keep any language or framework it names, and don't add one. Reply with only the rewritten request, nothing else.\n\n${value}`;
   }
   const subject = mode === "text-to-music"
     ? "a music-generation"

@@ -4,7 +4,7 @@ import { nextTick, ref, watch, type Component } from "vue";
 import { menuOpensAbove, type ComposerAttachMenuAction, type composerAttachMenuItems, type MenuPlacement } from "@chai-ui/core";
 import { useDismiss } from "../dismiss.js";
 import type { ComposerMenuItem } from "./types.js";
-import { AttachFileIcon, CloseSymbolIcon, ContentCutIcon, ImageIcon, MusicNoteIcon, PlusIcon, GlobeIcon, VideocamIcon, VolumeUpIcon } from "../icons.js";
+import { AttachFileIcon, CloseSymbolIcon, CodeIcon, ContentCutIcon, ImageIcon, MusicNoteIcon, PlusIcon, GlobeIcon, VideocamIcon, VolumeUpIcon } from "../icons.js";
 
 const props = defineProps<{
   items: ReturnType<typeof composerAttachMenuItems>;
@@ -25,6 +25,7 @@ const ICONS: Record<ComposerAttachMenuAction, Component> = {
   "edit-image": ContentCutIcon,
   "create-speech": VolumeUpIcon,
   "create-music": MusicNoteIcon,
+  "create-code": CodeIcon,
 };
 const open = ref(false);
 const above = ref(false);
