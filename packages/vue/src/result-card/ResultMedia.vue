@@ -67,7 +67,7 @@ function onImageLoad(e: Event) {
 
     <div v-if="!mediaExpanded && !streaming" class="chai-card-top chai-card-top--end">
       <IconButton variant="top" label="Download" :disabled="disabled" @click="emit('download')"><DownloadIcon /></IconButton>
-      <IconButton variant="top" :label="linkCopied ? 'Link copied' : 'Share'" :disabled="disabled" @click="emit('share')">
+      <IconButton variant="top" :label="linkCopied ? (kind === 'text' ? 'Text copied' : 'Link copied') : 'Share'" :disabled="disabled" @click="emit('share')">
         <CheckSymbolIcon v-if="linkCopied" /><ShareIcon v-else />
       </IconButton>
       <IconButton v-if="kind === 'video' || kind === 'image'" variant="top" label="Expand" :disabled="disabled" @click="emit('expand')">

@@ -89,7 +89,7 @@
     {#if !mediaExpanded && !streaming}
       <div class="chai-card-top chai-card-top--end">
         <IconButton variant="top" label="Download" {disabled} onclick={onDownload}><Icon icon={DownloadIcon} /></IconButton>
-        <IconButton variant="top" label={linkCopied ? "Link copied" : "Share"} {disabled} onclick={onShare}>
+        <IconButton variant="top" label={linkCopied ? (kind === "text" ? "Text copied" : "Link copied") : "Share"} {disabled} onclick={onShare}>
           <Icon icon={linkCopied ? CheckSymbolIcon : ShareIcon} />
         </IconButton>
         {#if kind === "video" || kind === "image"}
