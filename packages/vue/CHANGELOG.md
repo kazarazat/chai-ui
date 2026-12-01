@@ -1,5 +1,23 @@
 # @chai-ui/vue
 
+## 1.6.0
+
+### Minor Changes
+
+- 68b4daa: **Create code.** `Composer` shows "Create code" in its `+` menu by default, with the code icon, in its own section. With `CREATE_CODE_USE_CASE` picked it asks for a description of the code and offers the suggested code models and a Language menu: wire `codeLanguage` and `onCodeLanguageChange` (`v-model:code-language` in Vue), and pass `codeLanguages` to replace the 15 defaults. The menu reads "Language (auto)" until a language is picked, and its first row, Auto, clears the pick.
+  
+  **Code in `ResultCard`.** A text result with fenced code shows the explanation as text and each code block in its own block: a header with the language name and a Copy button (reported as `onAction("copy-code", result)`), then the code, syntax-colored from the new code tokens once the block has finished streaming. Any text result with code gets this, not only Create code.
+  
+  **Fixed: downloading a text result.** Download used to fetch a text result's text as if it were a URL. It now saves the text as a file, and a reply with one code block as code in its language.
+
+### Patch Changes
+
+- 6293dab: **Fixed: sharing a text result.** Share used to treat a text result's text as a link. It now shares the text itself through the share sheet, or where there's none, copies the text and says "Text copied" (an image, video or audio result still says "Link copied"). `shareMedia` takes the result's kind as an optional second argument.
+- Updated dependencies [735acdc]
+- Updated dependencies [6293dab]
+  - @chai-ui/core@1.6.0
+  - @chai-ui/tokens@1.6.0
+
 ## 1.5.0
 
 ### Minor Changes
