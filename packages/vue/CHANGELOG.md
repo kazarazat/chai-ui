@@ -1,5 +1,16 @@
 # @chai-ui/vue
 
+## 1.6.1
+
+### Patch Changes
+
+- 1d13244: Analytics: Create code is named `text:code` in `chai_composer_submitted` (`use_cases`), `chai_composer_use_case_removed` and `chai_composer_model_picked` (`use_case`), so it can be counted apart from a plain text prompt (`text`). A model pick now reports the same use case id as a submit, so an Edit image pick is `image:edit` and a Create music pick `audio:music`, where both used to report only the kind.
+  
+  ResultCard: a short text reply fills the card's width instead of sitting narrow and centered, which showed in cards wider than the 375px default.
+- Updated dependencies [1d13244]
+  - @chai-ui/core@1.6.1
+  - @chai-ui/tokens@1.6.1
+
 ## 1.6.0
 
 ### Minor Changes
