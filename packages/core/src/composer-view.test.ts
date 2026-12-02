@@ -278,6 +278,7 @@ describe("Composer helpers", () => {
     const base = { value: "a todo list", onChange: () => {}, useCase: CREATE_CODE_USE_CASE, onModelChange: () => {} };
     const view = composerView(base);
     expect(view.modelMenus[0]!.options).toEqual(SUGGESTED_CODE_MODELS);
+    expect(view.modelMenus[0]!.useCaseId).toBe("text:code");
     expect(view.isSubmitDisabled).toBe(true);
     expect(composerView({ ...base, autoSelectModel: true }).isSubmitDisabled).toBe(false);
     expect(view.enhanceMode).toBe("text-to-code");

@@ -372,7 +372,7 @@ export function Composer({
   const { editing, isSubmitDisabled, showStop, multiModel, aspectOptions, offeredAspect } = view;
 
   function pickModel(menu: (typeof view.modelMenus)[number], id: string) {
-    onEvent?.(composerEvents.modelPicked(menu.key, id));
+    onEvent?.(composerEvents.modelPicked(menu.useCaseId, id));
     if (!multiModel) return onModelChange?.(id);
     onModelIdsChange?.(menu.next(id));
   }

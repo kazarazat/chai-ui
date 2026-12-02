@@ -7,6 +7,7 @@ import { uniqueId } from "./unique-id.js";
 import { DEFAULT_CODE_LANGUAGES, TEXT_USE_CASE } from "./composer.js";
 import { readMediaFiles } from "./media-analyzer.js";
 import type { EditRegion } from "./region-edit.js";
+import { useCaseId } from "./analytics-events.js";
 import { deriveGenerationUseCase } from "./run.js";
 import { suggestedModels } from "./suggested-models.js";
 import type { ModelOption, OutputKind, ParameterOption } from "./types.js";
@@ -244,6 +245,8 @@ export function composerView(props: ComposerViewInput) {
         const multiple = multiSelectModels;
         return {
           key: s.kind,
+          /** The use case's analytics id (see `useCaseId`), for `chai_composer_model_picked`. */
+          useCaseId: useCaseId(s.useCase),
           options: s.options,
           multiple,
           value: multiple ? picks.map((m) => m.id) : (picks[0]?.id ?? null),
@@ -263,6 +266,7 @@ export function composerView(props: ComposerViewInput) {
       })
     : modelSections.slice(0, 1).map((s) => ({
         key: s.kind,
+        useCaseId: useCaseId(s.useCase),
         options: s.options,
         multiple: multiModel,
         value: multiModel ? pickedModelIds : modelId,

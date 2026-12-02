@@ -203,7 +203,7 @@
   });
 
   function pickModel(menu: ComposerView["modelMenus"][number], id: string) {
-    props.onEvent?.(composerEvents.modelPicked(menu.key, id));
+    props.onEvent?.(composerEvents.modelPicked(menu.useCaseId, id));
     if (view.multiModel) props.onModelIdsChange?.(menu.next(id));
     else props.onModelChange?.(id);
   }

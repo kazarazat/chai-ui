@@ -587,6 +587,20 @@ export function composerContract(render: Render<ComposerProps>) {
       expect(JSON.stringify(onEvent.mock.calls)).not.toContain("a red mug");
     });
 
+    it("names Create code text:code in a model pick and a submit, apart from a plain text prompt", async () => {
+      const onEvent = vi.fn();
+      const screen = harness(
+        { value: "a todo list", useCase: CREATE_CODE_USE_CASE, models: [{ id: "code/a", label: "Code A", provider: "or", speed: "fast" }], onEvent },
+        { holdModel: true }
+      );
+      await screen.getByText("Select model").click();
+      await screen.getByRole("button", { name: "Code A" }).click();
+      await screen.getByRole("button", { name: "Submit" }).click();
+      const events = onEvent.mock.calls.map((c) => c[0]);
+      expect(events[0]).toEqual({ name: "chai_composer_model_picked", properties: { use_case: "text:code", model_id: "code/a" } });
+      expect(events.find((e) => e.name === "chai_composer_submitted")?.properties.use_cases).toBe("text:code");
+    });
+
     it("reports Stop, and not Add media as a use-case pick", async () => {
       const onEvent = vi.fn();
       const screen = harness({ value: "a mug", submitting: true, onAbort: () => {}, onAttachMenuSelect: () => {}, onAttachmentsChange: () => {}, onEvent });
