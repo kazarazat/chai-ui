@@ -213,7 +213,7 @@ watch(
 );
 
 function pickModel(menu: ComposerView["modelMenus"][number], id: string) {
-  props.onEvent?.(composerEvents.modelPicked(menu.key, id));
+  props.onEvent?.(composerEvents.modelPicked(menu.useCaseId, id));
   if (view.value.multiModel) props["onUpdate:modelIds"]?.(menu.next(id));
   else props["onUpdate:modelId"]?.(id);
 }

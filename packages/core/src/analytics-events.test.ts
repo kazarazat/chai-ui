@@ -9,13 +9,15 @@ import {
   useCaseId,
 } from "./analytics-events.js";
 import { INTERACTIVE_OTHER_ID } from "./interactive-response.js";
-import { CREATE_MUSIC_USE_CASE, EDIT_IMAGE_USE_CASE, type ComposerSubmitPayload } from "./composer.js";
+import { CREATE_CODE_USE_CASE, CREATE_MUSIC_USE_CASE, EDIT_IMAGE_USE_CASE, type ComposerSubmitPayload } from "./composer.js";
 
 describe("analytics events", () => {
   it("names a use case by kind, edit and audio type", () => {
     expect(useCaseId({ kind: "image", label: "Image" })).toBe("image");
     expect(useCaseId(EDIT_IMAGE_USE_CASE)).toBe("image:edit");
     expect(useCaseId(CREATE_MUSIC_USE_CASE)).toBe("audio:music");
+    expect(useCaseId(CREATE_CODE_USE_CASE)).toBe("text:code");
+    expect(useCaseId({ kind: "text", label: "Text" })).toBe("text");
   });
 
   it("describes a submit with counts and lengths only, leaving out an unset aspect ratio", () => {

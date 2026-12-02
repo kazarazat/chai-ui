@@ -1656,6 +1656,10 @@
 .chai-result-card__text-output {
   position: relative;
   z-index: 1;
+  /* The full width of the card, however short the reply: the media area
+     centers its child, which left a short reply narrow in a wide card. */
+  flex: 1 1 auto;
+  min-width: 0;
   /* Starts below the download/share buttons, which sit at the top right:
      text scrolling underneath them was hard to read. */
   margin: var(--chai-space-4) 0 0;

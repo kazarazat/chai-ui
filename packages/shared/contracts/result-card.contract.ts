@@ -442,6 +442,16 @@ export function resultCardContract(render: Render<ResultCardProps>) {
     });
   });
 
+  describe("ResultCard text width", () => {
+    it("fills a wide card's width with a short reply, not just the words' width", async () => {
+      render({ results: [result("t", { status: "done", output: { src: "Hi", kind: "text" } })], prompt: "x", width: 750, onAction: () => {} });
+      const text = document.querySelector<HTMLElement>(".chai-result-card__text-output")!;
+      const media = text.parentElement!;
+      const padding = parseFloat(getComputedStyle(media).paddingLeft) + parseFloat(getComputedStyle(media).paddingRight);
+      expect(text.getBoundingClientRect().width).toBeCloseTo(media.clientWidth - padding, 0);
+    });
+  });
+
   describe("ResultCard accessibility", () => {
     it("passes axe: paginated image, flipped, loading, text, error and stopped", async () => {
       const screen = render({ results: [result("r1"), result("r2"), result("r3")], prompt: "a mug", onAction: () => {} });

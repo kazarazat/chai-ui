@@ -97,9 +97,9 @@ export type ChaiEvent =
 
 export type ChaiEventName = ChaiEvent["name"];
 
-/** A use case as one short id, e.g. `"image"`, `"image:edit"` or `"audio:music"`. */
+/** A use case as one short id, e.g. `"image"`, `"image:edit"`, `"audio:music"` or `"text:code"` (Create code). */
 export function useCaseId(useCase: ComposerUseCase): string {
-  return `${useCase.kind}${useCase.edit ? ":edit" : ""}${useCase.audio ? `:${useCase.audio}` : ""}`;
+  return `${useCase.kind}${useCase.edit ? ":edit" : ""}${useCase.audio ? `:${useCase.audio}` : ""}${useCase.code ? ":code" : ""}`;
 }
 
 /** The events `Composer` reports. */
