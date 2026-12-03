@@ -15,6 +15,8 @@
 //      Chai token behind them.
 //   4. Broken comment: every `/*` has its `*/`. A half-deleted comment leaves
 //      prose in the stylesheet, and browsers then drop the rule after it.
+//   (A theme adapter in a themes/ folder may also reference its host's own
+//   variables, listed in HOST_VARS.)
 //   5. Radius literal: every corner comes from a `--chai-radius-*` token, so
 //      a theme (e.g. a host's radius) reaches it. Only `0` and `50%`
 //      (circles) may be written as-is.
@@ -31,6 +33,14 @@ const TOKENS_JSON = path.join(ROOT, "packages", "tokens", "src", "tokens.json");
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
 const VAR_REF = /var\(\s*(--[\w-]+)/g;
 const RUNTIME_PROP = /["'`](--chai-[\w-]+)["'`]/g;
+// The host variables a theme adapter (packages/shared/src/themes/<name>.css) may read.
+const HOST_VARS = {
+  "shadcn.css": new Set([
+    "--background", "--foreground", "--card", "--card-foreground", "--popover", "--popover-foreground",
+    "--primary", "--primary-foreground", "--secondary", "--secondary-foreground", "--muted", "--muted-foreground",
+    "--accent", "--accent-foreground", "--destructive", "--border", "--input", "--ring", "--radius", "--font-sans",
+  ]),
+};
 // A radius value with a length that isn't inside a var() or calc(): `22px`, `1rem`.
 const RADIUS_PROPERTY = /^border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius$/;
 const LENGTH_LITERAL = /(?:^|[\s/])(?!0(?:\s|$))[\d.]+(?:px|r?em|%)?(?=\s|$|\/)/;
@@ -156,13 +166,14 @@ const literals = [];
 const mdRoles = [];
 const radii = [];
 for (const { file, decls } of parsed) {
+  const hostVars = (path.basename(path.dirname(file)) === "themes" && HOST_VARS[path.basename(file)]) || new Set();
   for (const d of decls) {
     if (RADIUS_PROPERTY.test(d.property) && d.value !== "50%" && LENGTH_LITERAL.test(d.value.replace(/(?:var|calc)\([^()]*(?:\([^()]*\)[^()]*)*\)/g, ""))) {
       radii.push(`${file}:${d.line}  ${d.property}: ${d.value}`);
     }
     for (const [, name] of d.value.matchAll(VAR_REF)) {
       if (name.startsWith("--md-sys-color-")) mdRoles.push(`${file}:${d.line}  ${name}`);
-      else if (!known.has(name) && !name.startsWith("--md-")) unknown.push(`${file}:${d.line}  ${name}`);
+      else if (!known.has(name) && !hostVars.has(name) && !name.startsWith("--md-")) unknown.push(`${file}:${d.line}  ${name}`);
     }
     if (COLOR_LITERAL.test(d.value)) literals.push(`${file}:${d.line}  ${d.property}: ${d.value}`);
   }

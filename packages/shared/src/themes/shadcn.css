@@ -1,0 +1,101 @@
+/*
+ * Chai UI in an app built with shadcn/ui (or shadcn-vue, shadcn-svelte).
+ *
+ * Opt-in: import it after Chai's stylesheet. It fills Chai's tokens from the
+ * host's shadcn variables, so the components take on the app's colors,
+ * corners and light/dark mode. Chai's tokens stay the contract; nothing here
+ * changes a component.
+ *
+ * Every value is a reference to a host variable (or a mix of them), never a
+ * copied color, so OKLCH and HSL hosts both work and the host's `.dark`
+ * class switches Chai with it. The host owns light and dark: these values
+ * also win inside `data-chai-theme`.
+ *
+ * Kept from Chai, since shadcn has no equivalent: warning, the colors over
+ * images and video (overlay, scrim, media backdrop), the edit regions, the
+ * code colors, motion, type sizes and the AI gradient.
+ *
+ * Naming: shadcn's `--accent` is a hover fill (Chai's menu-item-hover and
+ * control-surface-hover). Its `--primary` is Chai's accent.
+ *
+ * The doubled selectors outrank Chai's own `:root` and `[data-chai-theme]`
+ * rules, so the order of the imports doesn't matter.
+ */
+:root:root,
+.dark,
+[data-chai-theme][data-chai-theme] {
+  /* Brand and state */
+  --chai-color-semantic-accent: var(--primary);
+  --chai-color-semantic-accent-hover: color-mix(in oklab, var(--primary) 90%, var(--background));
+  --chai-color-semantic-accent-subtle: color-mix(in oklab, var(--primary) 8%, var(--background));
+  --chai-color-semantic-accent-soft: color-mix(in oklab, var(--primary) 16%, var(--background));
+  /* Toward the text color, so green-role text keeps 4.5:1 on the soft tints. */
+  --chai-color-semantic-accent-text: color-mix(in oklab, var(--primary) 80%, var(--foreground));
+  --chai-color-semantic-text-on-accent: var(--primary-foreground);
+  --chai-color-semantic-danger: var(--destructive);
+  --chai-color-semantic-danger-subtle: color-mix(in oklab, var(--destructive) 16%, var(--background));
+  --chai-color-semantic-dropzone-surface: var(--muted);
+  --chai-color-semantic-dropzone-border: var(--muted-foreground);
+
+  /* Controls */
+  --chai-color-semantic-control-surface: var(--card);
+  --chai-color-semantic-control-surface-hover: var(--accent);
+  --chai-color-semantic-menu-item-hover: var(--accent);
+  --chai-color-semantic-control-pill: var(--secondary);
+  --chai-color-semantic-control-field: var(--muted);
+  --chai-color-semantic-control-surface-raised: var(--popover);
+  --chai-color-semantic-control-track: var(--input);
+  --chai-color-semantic-control-divider: var(--border);
+  --chai-color-semantic-control-border: var(--input);
+  --chai-color-semantic-control-border-soft: var(--border);
+  --chai-color-semantic-control-border-faint: var(--border);
+  --chai-color-semantic-control-text-strong: var(--popover-foreground);
+  --chai-color-semantic-control-text: var(--foreground);
+  --chai-color-semantic-control-text-muted: var(--muted-foreground);
+
+  /* Corners. shadcn's default --radius (0.625rem, 10px) is Chai's radius-md,
+     so each corner is its Chai size over 10px times the host's radius: at
+     shadcn's default nothing changes, and a squarer app gets a squarer Chai.
+     radius-full stays a pill. */
+  --chai-radius-sm: calc(var(--radius) * 0.6);
+  --chai-radius-md: var(--radius);
+  --chai-radius-lg: calc(var(--radius) * 1.6);
+  --chai-radius-bar: calc(var(--radius) * 2.2);
+  --chai-radius-card: calc(var(--radius) * 2.9);
+  --chai-radius-inset: calc(var(--radius) * 1.4);
+  --chai-radius-tile: calc(var(--radius) * 1.2);
+  --chai-radius-logo: calc(var(--radius) * 0.8);
+  --chai-radius-bubble: calc(var(--radius) * 1.8);
+  --chai-radius-bubble-tail: calc(var(--radius) * 0.4);
+
+  /* Type. shadcn leaves the font to the app: Tailwind's --font-sans when
+     there is one, else Tailwind's default stack. Pair this file with
+     style-without-fonts.css, which doesn't load Roboto. */
+  --chai-type-family-material: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+}
+
+/* Material's switch, checkbox, FAB and text field read --md-sys-color-*,
+   which resolve where they're declared. Under a nested .dark they're
+   declared again, or they'd keep the light values from :root. Same roles
+   as color.material in @chai-ui/tokens (the build checks the list). */
+.dark {
+  --md-sys-color-primary: var(--chai-color-semantic-accent);
+  --md-sys-color-on-primary: var(--chai-color-semantic-control-surface-raised);
+  --md-sys-color-primary-container: var(--chai-color-semantic-accent-soft);
+  --md-sys-color-on-primary-container: var(--chai-color-semantic-accent-text);
+  --md-sys-color-secondary: var(--chai-color-semantic-accent);
+  --md-sys-color-secondary-container: var(--chai-color-semantic-accent-soft);
+  --md-sys-color-on-secondary-container: var(--chai-color-semantic-accent-text);
+  --md-sys-color-tertiary-container: var(--chai-color-semantic-accent-soft);
+  --md-sys-color-on-tertiary-container: var(--chai-color-semantic-accent-text);
+  --md-sys-color-error: var(--chai-color-semantic-danger);
+  --md-sys-color-on-error-container: var(--chai-color-semantic-danger);
+  --md-sys-color-surface: var(--chai-color-semantic-control-surface-raised);
+  --md-sys-color-surface-container-low: var(--chai-color-semantic-control-surface);
+  --md-sys-color-surface-container-high: var(--chai-color-semantic-control-surface-hover);
+  --md-sys-color-surface-container-highest: var(--chai-color-semantic-control-track);
+  --md-sys-color-on-surface: var(--chai-color-semantic-control-text-strong);
+  --md-sys-color-on-surface-variant: var(--chai-color-semantic-control-text);
+  --md-sys-color-outline: var(--chai-color-semantic-control-border);
+  --md-sys-color-shadow: var(--chai-color-semantic-media-backdrop);
+}

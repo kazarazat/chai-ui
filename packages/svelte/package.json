@@ -35,7 +35,8 @@
       "default": "./dist/index.js"
     },
     "./style.css": "./dist/style.css",
-    "./style-without-fonts.css": "./dist/style-without-fonts.css"
+    "./style-without-fonts.css": "./dist/style-without-fonts.css",
+    "./themes/shadcn.css": "./dist/themes/shadcn.css"
   },
   "files": [
     "dist",

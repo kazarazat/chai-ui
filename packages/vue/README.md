@@ -68,6 +68,28 @@ its theme. Following it, overriding a single color, and the dark values
 themselves are in the
 [`@chai-ui/tokens` README](https://github.com/kazarazat/chai-ui/tree/main/packages/tokens#dark-theme).
 
+### An app built with shadcn-vue
+
+If your app already uses shadcn-vue, add one stylesheet and the components
+take on your app's colors, corners and light/dark mode. Import it with the
+styles without Roboto, so the components use your app's font:
+
+```js
+import "@chai-ui/tokens/css";
+import "@chai-ui/vue/style-without-fonts.css";
+import "@chai-ui/vue/themes/shadcn.css";
+```
+
+It reads your shadcn variables (`--primary`, `--border`, `--input`,
+`--radius` and the rest), so a change to your theme reaches Chai too, and
+your `.dark` class switches it (skip `data-chai-theme`). At shadcn's default
+`--radius` the corners are Chai's own; a squarer app gets squarer corners.
+Warning colors, the colors over images and video, code colors and motion
+stay Chai's. Material's switch, checkbox and text field take your colors
+but keep their Material shapes. Contrast follows your theme: the
+colors Chai mixes from yours keep 4.5:1, and your own pairs (like
+`--primary-foreground` on `--primary`) are as your theme sets them.
+
 ## Quick start
 
 ```vue
