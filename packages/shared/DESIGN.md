@@ -150,7 +150,7 @@ colors are driven by Chai tokens, not the other way around.
 | Overlays and media | `--chai-color-semantic-{overlay, on-overlay, scrim, media-backdrop}` | Buttons and backdrops on top of images and video. The same in both themes. |
 | Dark theme | `data-chai-theme="dark"` on `<html>` or any ancestor | Opt-in. Every semantic role except the overlays and media roles takes its dark value (`color.dark` in `tokens.json`), and Material follows. The accent becomes `green-60`. |
 | Space | `--chai-space-0` … `--chai-space-8` (0, 4, 8, 12, 16, 24, 32, 48, 64px) | Padding, gaps, margins |
-| Radius | `--chai-radius-{sm, md, lg, full}` | Corners |
+| Radius | `--chai-radius-{sm, md, lg, full}` (6, 10, 16, 999px); roles `--chai-radius-{bar, card, inset, tile, logo, bubble, bubble-tail}` | Corners. The roles are one component's corner each: `bar` the Composer and Media Analyzer (22px), `card` the ResultCard and EditCard (29px). Only `0` and `50%` may be written as-is (`scripts/lint-tokens.mjs`). |
 | Type | `--chai-type-{family, size, weight, leading, tracking}-*` | Text. The components use `--chai-type-family-material` (Roboto, loaded by `style.css`). With an app font, import `style-without-fonts.css` instead and set that variable. |
 | Motion | `--chai-motion-duration-{fast, base, slow, steep}`, `--chai-motion-easing-{standard, growth}` | Transitions |
 | Effects | `--chai-shadow-menu`, `--chai-gradient-ai` | Floating menus, and the AI shimmer after prompt optimization |

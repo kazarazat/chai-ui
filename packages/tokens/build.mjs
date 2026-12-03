@@ -254,6 +254,13 @@ async function main() {
     "/** Alias tokens and what they point at, e.g. tokenRefs[\"color.material.primary\"] === \"color.semantic.accent\" */",
     `export const tokenRefs = ${JSON.stringify(tokenRefs(flat), null, 2)};`,
     "",
+    "/** What a token is for, where tokens.json says, e.g. tokenDescriptions[\"radius.bar\"] */",
+    `export const tokenDescriptions = ${JSON.stringify(
+      Object.fromEntries([...flat].filter(([, t]) => t.$description).map(([name, t]) => [name, t.$description])),
+      null,
+      2
+    )};`,
+    "",
     "export default tokens;",
     "",
   ];
@@ -264,6 +271,7 @@ async function main() {
     "export declare const tokens: Record<string, unknown>;",
     "export declare const flatTokens: Record<string, string>;",
     "export declare const tokenRefs: Record<string, string>;",
+    "export declare const tokenDescriptions: Record<string, string>;",
     "export default tokens;",
     "",
   ];

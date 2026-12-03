@@ -50,10 +50,11 @@ the repo root) to regenerate `dist/`.
 **JS / TS**
 
 ```ts
-import { tokens, flatTokens } from "@chai-ui/tokens";
+import { tokens, flatTokens, tokenDescriptions } from "@chai-ui/tokens";
 
 tokens.color.semantic.accent; // "#009747"
 flatTokens["color.semantic.accent"]; // same value, flat lookup
+tokenDescriptions["radius.bar"]; // "The Composer and the Media Analyzer"
 ```
 
 **Figma**
