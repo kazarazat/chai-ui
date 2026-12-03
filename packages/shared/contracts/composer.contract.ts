@@ -1,3 +1,4 @@
+/// <reference path="./raw.d.ts" />
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "@vitest/browser/context";
 import {
