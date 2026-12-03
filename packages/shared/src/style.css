@@ -488,7 +488,7 @@
   /* Bespoke pill radius, doesn't match the --chai-radius-* scale (max lg
      is 16px) — this container is meant to read rounder than any existing
      card. */
-  border-radius: 22px;
+  border-radius: var(--chai-radius-bar);
   border: 1px solid var(--chai-composer-border);
   background: var(--chai-composer-bg);
   font-family: var(--chai-type-family-material);
@@ -1173,7 +1173,7 @@
   flex-direction: column;
   gap: var(--chai-space-3);
   padding: var(--chai-space-4) var(--chai-space-5);
-  border-radius: 22px;
+  border-radius: var(--chai-radius-bar);
   border: 1px solid var(--chai-media-analyzer-border);
   background: var(--chai-media-analyzer-bg);
   font-family: var(--chai-type-family-material);
@@ -1464,7 +1464,7 @@
   display: flex;
   flex-direction: column;
   backface-visibility: hidden;
-  border-radius: 29px;
+  border-radius: var(--chai-radius-card);
   border: 1px solid var(--chai-color-semantic-control-border-soft);
   overflow: hidden;
   /* WebKit (Safari) ignores `backface-visibility` here, likely because each
@@ -1929,7 +1929,7 @@
   /* Above the floating controls in the card; near the bottom when expanded. */
   bottom: calc(var(--chai-card-bottom-clear, 10px) - (24px - var(--chai-scrubber-track)) / 2);
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--chai-radius-sm);
   cursor: pointer;
 }
 
@@ -2083,7 +2083,7 @@
   min-height: 0;
   margin-top: var(--chai-space-4);
   padding: var(--chai-space-3) var(--chai-space-4);
-  border-radius: 14px;
+  border-radius: var(--chai-radius-inset);
   background: var(--chai-color-semantic-control-surface);
   overflow-y: auto;
 }
@@ -2200,7 +2200,7 @@
   max-width: 100%;
   display: flex;
   flex-direction: column;
-  border-radius: 29px;
+  border-radius: var(--chai-radius-card);
   border: 1px solid var(--chai-color-semantic-control-border-soft);
   background: var(--chai-color-semantic-control-surface-raised);
   overflow: hidden;
@@ -2854,7 +2854,7 @@
 }
 
 .chai-side-panel__logo--default {
-  border-radius: 8px;
+  border-radius: var(--chai-radius-logo);
   background: var(--chai-color-semantic-accent-soft);
   color: var(--chai-color-semantic-accent-text);
 }
@@ -2870,7 +2870,7 @@
 }
 
 .chai-side-panel__logo--default.chai-side-panel__logo--large {
-  border-radius: 12px;
+  border-radius: calc(var(--chai-radius-logo) * 1.5);
 }
 
 .chai-side-panel__logo--default.chai-side-panel__logo--large > svg {
@@ -2952,7 +2952,7 @@
 .chai-side-panel__tip {
   padding: var(--chai-space-2) 14px;
   border: 1px solid var(--chai-color-semantic-control-border-faint);
-  border-radius: 12px;
+  border-radius: var(--chai-radius-tile);
   background: transparent;
   color: var(--chai-color-semantic-control-text-strong);
   font: inherit;
@@ -3000,7 +3000,7 @@
   max-width: 85%;
   margin: 0;
   padding: 10px var(--chai-space-4);
-  border-radius: 18px 18px 4px 18px;
+  border-radius: var(--chai-radius-bubble) var(--chai-radius-bubble) var(--chai-radius-bubble-tail) var(--chai-radius-bubble);
   background: var(--chai-color-semantic-control-surface-hover);
   font-size: var(--chai-type-size-body-medium);
   line-height: 20px;

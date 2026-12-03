@@ -15,6 +15,9 @@
 //      Chai token behind them.
 //   4. Broken comment: every `/*` has its `*/`. A half-deleted comment leaves
 //      prose in the stylesheet, and browsers then drop the rule after it.
+//   5. Radius literal: every corner comes from a `--chai-radius-*` token, so
+//      a theme (e.g. a host's radius) reaches it. Only `0` and `50%`
+//      (circles) may be written as-is.
 //
 // No dependencies on purpose, same as packages/tokens/build.mjs.
 
@@ -28,6 +31,9 @@ const TOKENS_JSON = path.join(ROOT, "packages", "tokens", "src", "tokens.json");
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
 const VAR_REF = /var\(\s*(--[\w-]+)/g;
 const RUNTIME_PROP = /["'`](--chai-[\w-]+)["'`]/g;
+// A radius value with a length that isn't inside a var() or calc(): `22px`, `1rem`.
+const RADIUS_PROPERTY = /^border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius$/;
+const LENGTH_LITERAL = /(?:^|[\s/])(?!0(?:\s|$))[\d.]+(?:px|r?em|%)?(?=\s|$|\/)/;
 
 async function walk(dir, ext, out = []) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -148,8 +154,12 @@ for (const file of cssFiles) {
 const unknown = [];
 const literals = [];
 const mdRoles = [];
+const radii = [];
 for (const { file, decls } of parsed) {
   for (const d of decls) {
+    if (RADIUS_PROPERTY.test(d.property) && d.value !== "50%" && LENGTH_LITERAL.test(d.value.replace(/(?:var|calc)\([^()]*(?:\([^()]*\)[^()]*)*\)/g, ""))) {
+      radii.push(`${file}:${d.line}  ${d.property}: ${d.value}`);
+    }
     for (const [, name] of d.value.matchAll(VAR_REF)) {
       if (name.startsWith("--md-sys-color-")) mdRoles.push(`${file}:${d.line}  ${name}`);
       else if (!known.has(name) && !name.startsWith("--md-")) unknown.push(`${file}:${d.line}  ${name}`);
@@ -178,5 +188,10 @@ if (brokenComments.length) {
   for (const b of brokenComments) console.error(`  ${b}`);
   console.error("");
 }
-if (unknown.length || literals.length || mdRoles.length || brokenComments.length) process.exit(1);
-console.log(`lint-tokens: ok — ${parsed.length} CSS file(s), no color literals, all tokens known.`);
+if (radii.length) {
+  console.error("lint-tokens: radius literal — corners come from @chai-ui/tokens:");
+  for (const r of radii) console.error(`  ${r}`);
+  console.error("  Use a var(--chai-radius-*) token (only 0 and 50% may be literal), or add one to packages/tokens/src/tokens.json.\n");
+}
+if (unknown.length || literals.length || mdRoles.length || brokenComments.length || radii.length) process.exit(1);
+console.log(`lint-tokens: ok — ${parsed.length} CSS file(s), no color or radius literals, all tokens known.`);
