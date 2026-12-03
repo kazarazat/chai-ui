@@ -174,6 +174,11 @@ Rules:
   `.chai-composer` to restyle one component. Don't target internal
   `.chai-*__*` class names. Those are implementation details and can
   change without notice.
+- **In an app built with shadcn/ui (or shadcn-vue, shadcn-svelte), import
+  `themes/shadcn.css`** after `style-without-fonts.css` instead of
+  restyling by hand. It fills the semantic roles and radii from the app's
+  shadcn variables, and the app's `.dark` class switches it; don't add
+  `data-chai-theme` there.
 
 ## 5. AI states you get for free — use them, don't replace them
 

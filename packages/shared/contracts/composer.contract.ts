@@ -1,3 +1,4 @@
+/// <reference path="./raw.d.ts" />
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "@vitest/browser/context";
 import {
@@ -15,6 +16,7 @@ import {
 } from "@chai-ui/core";
 import { wcagViolations } from "./axe.js";
 import { controlled, type Render } from "./render.js";
+import shadcnTheme from "../src/themes/shadcn.css?raw";
 
 /** React-shaped Composer props; the Vue side maps the `on…Change` ones to `v-model` events. */
 export type ComposerProps = {
@@ -1015,6 +1017,63 @@ export function composerContract(render: Render<ComposerProps>) {
       const oneLine = field().offsetHeight;
       await screen.rerender({ placeholder: "Ask about this page, or ask something else entirely" });
       await expect.poll(() => field().offsetHeight).toBeGreaterThan(oneLine);
+    });
+  });
+  describe("Composer with the shadcn adapter", () => {
+    // A host app's shadcn variables: light on the page, dark under `.dark`.
+    const HOST = `
+      :root { --background: rgb(255, 255, 255); --foreground: rgb(10, 10, 10); --card: rgb(250, 240, 230);
+        --primary: rgb(30, 60, 200); --primary-foreground: rgb(255, 255, 255); --border: rgb(220, 220, 220);
+        --input: rgb(1, 2, 3); --muted-foreground: rgb(100, 100, 100); --radius: 4px; }
+      .dark { --background: rgb(0, 0, 0); --card: rgb(20, 20, 20); --primary: rgb(200, 30, 60); --input: rgb(90, 90, 90); }`;
+    let styles: HTMLStyleElement[] = [];
+    const addStyle = (css: string) => {
+      const style = document.createElement("style");
+      style.textContent = css;
+      document.head.append(style);
+      styles.push(style);
+    };
+    afterEach(() => {
+      styles.forEach((s) => s.remove());
+      styles = [];
+      document.documentElement.classList.remove("dark");
+      document.documentElement.removeAttribute("data-chai-theme");
+    });
+    const bar = () => document.querySelector<HTMLElement>(".chai-composer")!;
+
+    it("takes the host's colors and corners", async () => {
+      addStyle(HOST);
+      addStyle(shadcnTheme);
+      harness();
+      const style = getComputedStyle(bar());
+      expect(style.backgroundColor).toBe("rgb(250, 240, 230)");
+      expect(style.borderTopColor).toBe("rgb(1, 2, 3)");
+      // Chai's 22px bar at shadcn's 10px default is 2.2 times the host's radius.
+      expect(style.borderTopLeftRadius).toBe("8.8px");
+      expect(style.getPropertyValue("--md-sys-color-primary").trim()).toBe("rgb(30, 60, 200)");
+    });
+
+    it("follows the host's .dark, on the page or on one section", async () => {
+      addStyle(HOST);
+      addStyle(shadcnTheme);
+      const screen = harness();
+      document.documentElement.classList.add("dark");
+      expect(getComputedStyle(bar()).backgroundColor).toBe("rgb(20, 20, 20)");
+      document.documentElement.classList.remove("dark");
+      screen.container.classList.add("dark");
+      const style = getComputedStyle(bar());
+      expect(style.backgroundColor).toBe("rgb(20, 20, 20)");
+      // Material's colors are declared again there, or they'd keep the page's light values.
+      expect(style.getPropertyValue("--md-sys-color-primary").trim()).toBe("rgb(200, 30, 60)");
+      screen.container.classList.remove("dark");
+    });
+
+    it("lets the host own light and dark over data-chai-theme, whatever the import order", async () => {
+      addStyle(shadcnTheme);
+      addStyle(HOST);
+      harness();
+      document.documentElement.setAttribute("data-chai-theme", "dark");
+      expect(getComputedStyle(bar()).backgroundColor).toBe("rgb(250, 240, 230)");
     });
   });
 }
