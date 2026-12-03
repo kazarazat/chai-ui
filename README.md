@@ -17,11 +17,14 @@
   <a href="https://chai-ui.com/docs"><img src=".github/composer-bar.gif" alt="Chai UI Composer bar demo" width="640" /></a>
 </p>
 
-**A design system for AI model interactions.** Every component comes with
-its use case instructions built in, is built on Material Design 3 and
-styled by your design tokens (or by your app's shadcn/ui theme), and runs
-on Fal.ai, OpenRouter, Vercel AI Gateway or your own engine. For React,
-Vue and Svelte.
+**A design system for AI model interactions.** UI kits give you the look
+of a prompt bar; Chai's components also know what happens behind it:
+which models fit each use case (create image, video, music, code and
+more), what each model accepts, the prompts that go with them, and how to
+call the engine and show the result. Built on Material Design 3 and styled
+by your design tokens. Runs on Fal.ai, OpenRouter, Vercel AI Gateway or
+your own engine. For React, Vue and Svelte, and apps built with
+[shadcn/ui](#already-built-with-shadcnui).
 
 Docs and live examples: **[chai-ui.com/docs](https://chai-ui.com/docs)**
 
