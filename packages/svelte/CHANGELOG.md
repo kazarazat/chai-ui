@@ -1,5 +1,20 @@
 # @chai-ui/svelte
 
+## 1.7.0
+
+### Minor Changes
+
+- b7d587b: Every corner now comes from a token, so a theme can change it. New radius roles: `--chai-radius-bar` (the Composer and Media Analyzer, 22px), `--chai-radius-card` (the ResultCard and EditCard, 29px), `--chai-radius-inset` (14px), `--chai-radius-tile` (12px), `--chai-radius-logo` (8px), `--chai-radius-bubble` (18px) and `--chai-radius-bubble-tail` (4px). The values are the ones the components already used, so nothing looks different.
+  
+  `@chai-ui/tokens` also exports `tokenDescriptions`: what each token is for, where `tokens.json` says.
+- a060f69: New `themes/shadcn.css` in each binding, for apps built with shadcn/ui, shadcn-vue or shadcn-svelte. Import it after `style-without-fonts.css` and the components take on the app's colors, corners and light/dark mode from its shadcn variables (`--primary`, `--border`, `--input`, `--radius` and the rest). The app's `.dark` class switches it, and it wins over `data-chai-theme`. At shadcn's default `--radius` the corners are Chai's own. Warning colors, the colors over images and video, code colors and motion stay Chai's. Without the import nothing changes.
+
+### Patch Changes
+
+- Updated dependencies [b7d587b]
+  - @chai-ui/tokens@1.7.0
+  - @chai-ui/core@1.7.0
+
 ## 1.6.1
 
 ### Patch Changes
