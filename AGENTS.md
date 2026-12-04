@@ -136,6 +136,12 @@ sitemap, llms.txt) in its repository.
   `patch` for fixes, `minor` for new options or features. Merging the
   "Version Packages" PR publishes to npm (trusted publishing,
   `release.yml`).
+- **The agent skill.** `skills/chai-ui` is for builders' agents using
+  Chai in their own apps, not for work on this repo. A change to a public
+  API, a default or a setup step updates the skill in the same PR.
+  `pnpm check-docs` checks its frontmatter, links and imports; keep the
+  folder self-contained (no links outside it), since platforms load it on
+  its own.
 - **This repo is public.** Keep comments self-contained: no references to
   private documents, internal decisions or people.
 

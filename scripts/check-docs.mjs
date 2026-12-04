@@ -7,7 +7,10 @@
  * 2. a core source file missing from the core README's layout list;
  * 3. a component, hook, factory or constant named in the docs that no
  *    package exports, or a name in DESIGN.md's "don't exist yet" list that
- *    one now does.
+ *    one now does;
+ * 6. the agent skill (skills/chai-ui): a bad frontmatter, a link that leaves
+ *    its folder or goes nowhere, or a code example importing a name its
+ *    package doesn't export.
  *
  * And warns, without failing, when a pending changeset is a minor or major
  * release and a hand-maintained file (WATCHED) hasn't changed since the
@@ -35,6 +38,9 @@ const DOCS = [
   "packages/tokens/README.md",
   "packages/shared/DESIGN.md",
   "packages/shared/README.md",
+  ...readdirSync(join(root, "skills/chai-ui"), { recursive: true })
+    .filter((f) => String(f).endsWith(".md"))
+    .map((f) => `skills/chai-ui/${f}`),
 ];
 
 /** Hand-maintained files whose wording only a person (or agent) can check. */
@@ -70,6 +76,8 @@ const pathExists = (token) =>
     ? [...folders].some((d) => d === token || d.endsWith(`/${token}`))
     : tracked.some((f) => f === token || f.endsWith(`/${token}`));
 for (const doc of DOCS) {
+  // The skill's paths are in the builder's app, not this repo (its links are checked in 6).
+  if (doc.startsWith("skills/")) continue;
   for (const [, token] of docText(doc).matchAll(/`([^`\s]+)`/g)) {
     if (!/^[\w.-]+(\/[\w.-]+)*\/?$/.test(token)) continue;
     // A file type in prose (`.svelte`), not a path.
@@ -164,6 +172,39 @@ for (const file of tracked.filter((f) => f.startsWith("sandbox/svelte-app/src/")
   const path = file.replace("sandbox/svelte-app/", "");
   const block = [...svelteReadme.matchAll(/```(?:svelte|ts)\n([\s\S]*?)```/g)].map((m) => m[1]).find((b) => b.split("\n")[0].includes(` ${path}`));
   if (block !== copy) errors.push(`${file} doesn't match its block in packages/svelte/README.md: copy the README's version over it`);
+}
+
+// 6. The agent skill. Platforms load the folder on its own (a Git path or a
+// zip), so every link stays inside it, and agents copy its examples
+// literally, so every imported name must exist.
+const SKILL = "skills/chai-ui";
+const skillMd = read(`${SKILL}/SKILL.md`);
+const front = skillMd.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
+const field = (key) => front.match(new RegExp(`^${key}: (.+)$`, "m"))?.[1]?.trim();
+if (field("name") !== "chai-ui") errors.push(`${SKILL}/SKILL.md: frontmatter name must be "chai-ui", the folder's name`);
+const description = field("description") ?? "";
+if (!description || description.length > 1024 || /[<>]/.test(description)) {
+  errors.push(`${SKILL}/SKILL.md: frontmatter description must be 1–1024 characters, with no < or >`);
+}
+const subpath = (pkg) => (pkg === "@chai-ui/core/server" ? "packages/core/dist/server/index.d.ts" : `packages/${pkg.split("/")[1]}/dist/index.d.ts`);
+for (const doc of DOCS.filter((d) => d.startsWith(`${SKILL}/`))) {
+  const text = read(doc);
+  for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (/^(https?:|mailto:|#)/.test(target)) continue;
+    const file = join(dirname(join(root, doc)), target.split("#")[0]);
+    if (!relative(join(root, SKILL), file).split("/").every((part) => part !== "..")) {
+      errors.push(`${doc}: link \`${target}\` leaves ${SKILL}, which platforms load on its own`);
+    } else if (!existsSync(file)) {
+      errors.push(`${doc}: link \`${target}\` goes nowhere`);
+    }
+  }
+  for (const [, names, pkg] of text.matchAll(/import (?:type )?\{([^}]*)\} from "(@chai-ui\/(?:core\/server|core|react|vue|svelte))"/g)) {
+    if (!existsSync(join(root, subpath(pkg)))) continue;
+    for (const part of names.split(",")) {
+      const name = part.trim().replace(/^type /, "").split(/\s+as\s+/)[0]?.trim();
+      if (name && !exported.has(name)) errors.push(`${doc}: imports \`${name}\` from ${pkg}, which no package exports`);
+    }
+  }
 }
 
 // 4. On a minor or major release, hand-maintained files untouched since

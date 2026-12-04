@@ -53,6 +53,12 @@ pnpm add @chai-ui/svelte @chai-ui/core @chai-ui/tokens  # Svelte 5, SvelteKit in
 
 All three packages have the same components and behavior, and run the same tests.
 
+Setting it up with an AI agent? Give it the [Chai UI skill](./skills/chai-ui):
+`https://github.com/kazarazat/chai-ui/tree/main/skills/chai-ui`. Attach it
+when you create the agent (repo `kazarazat/chai-ui`, path `skills/chai-ui`),
+or ask your agent to read it. It covers installing, placing the components,
+the server route for your keys, and theming.
+
 ## Quick start
 
 ```tsx
