@@ -1,5 +1,12 @@
 # @chai-ui/vue
 
+## 1.8.0
+
+### Patch Changes
+
+- @chai-ui/core@1.8.0
+  - @chai-ui/tokens@1.8.0
+
 ## 1.7.0
 
 ### Minor Changes
