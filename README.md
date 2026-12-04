@@ -152,6 +152,17 @@ class switches Chai too. Without it, Chai keeps its own Material Design 3
 look. What comes from your theme and what stays Chai's is in the
 [`@chai-ui/react` README](./packages/react/README.md#an-app-built-with-shadcnui).
 
+Or add a component with the shadcn CLI. It installs the packages and a thin
+wrapper in your components/chai folder that loads those three stylesheets:
+
+```sh
+npx shadcn add https://chai-ui.com/r/composer.json
+```
+
+The [image-generation](https://chai-ui.com/r/image-generation.json) item adds
+a working page: the prompt bar, the run and the result. Every item is in
+[`packages/registry`](./packages/registry).
+
 ## Your API keys stay on your server
 
 The engines call one route on your server, which adds the key. In Next.js

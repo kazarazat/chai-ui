@@ -12,7 +12,9 @@
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/shared/**"
+        "$TURBO_ROOT$/packages/shared/**",
+        "$TURBO_ROOT$/packages/registry/registry.json",
+        "$TURBO_ROOT$/packages/registry/registry/**"
       ]
     },
     "dev": {

@@ -1,0 +1,22 @@
+{
+  "name": "@chai-ui/registry",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Chai UI's shadcn/ui registry (chai-ui.com/r): thin wrappers over @chai-ui/react. Built into @chai-ui/react's dist/r; never published itself.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:json": "shadcn build registry.json --output ../react/dist/r",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@chai-ui/react": "workspace:*",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.11",
+    "react": "^18.3.1",
+    "shadcn": "^4.24.0",
+    "typescript": "^5.6.3",
+    "vitest": "^3.2.7"
+  }
+}
