@@ -1,0 +1,187 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "chai-ui",
+  "homepage": "https://chai-ui.com",
+  "items": [
+    {
+      "name": "chai-theme",
+      "type": "registry:lib",
+      "title": "Chai UI theme",
+      "description": "Chai UI's packages and styles, with the shadcn adapter: the components take on your app's colors, corners, font and dark mode.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/chai-theme.ts",
+          "type": "registry:lib",
+          "target": "@components/chai/chai-theme.ts"
+        }
+      ],
+      "docs": "Chai UI reads your shadcn theme variables. Its components and logic come from @chai-ui/react on npm: update them with your package manager. Docs: https://chai-ui.com/docs/develop#shadcn"
+    },
+    {
+      "name": "chai-provider",
+      "type": "registry:component",
+      "title": "Chai Provider",
+      "description": "Chai's reasoning models (Enhance, model routing, text replies) as a client component for your layout.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/chai-provider.tsx",
+          "type": "registry:component",
+          "target": "@components/chai/chai-provider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:component",
+      "title": "Composer",
+      "description": "The prompt bar: use cases, models per use case, attachments and the parameters each model accepts.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "registryDependencies": [
+        "https://chai-ui.com/r/chai-theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/composer.tsx",
+          "type": "registry:component",
+          "target": "@components/chai/composer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "result-card",
+      "type": "registry:component",
+      "title": "Result Card",
+      "description": "What a run made: each model's result, paged, with actions and evaluation tags.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "registryDependencies": [
+        "https://chai-ui.com/r/chai-theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/result-card.tsx",
+          "type": "registry:component",
+          "target": "@components/chai/result-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "media-analyzer",
+      "type": "registry:component",
+      "title": "Media Analyzer",
+      "description": "Drop in an image, video or audio clip and get a generation-ready prompt back.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "registryDependencies": [
+        "https://chai-ui.com/r/chai-theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/media-analyzer.tsx",
+          "type": "registry:component",
+          "target": "@components/chai/media-analyzer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "edit-card",
+      "type": "registry:component",
+      "title": "Edit Card",
+      "description": "Edit an image: mark regions, describe the change, compare versions.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "registryDependencies": [
+        "https://chai-ui.com/r/chai-theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/edit-card.tsx",
+          "type": "registry:component",
+          "target": "@components/chai/edit-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "side-panel",
+      "type": "registry:component",
+      "title": "Side Panel",
+      "description": "An assistant panel that reads the page it sits on.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "registryDependencies": [
+        "https://chai-ui.com/r/chai-theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/side-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/chai/side-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "interactive-response",
+      "type": "registry:component",
+      "title": "Interactive Response",
+      "description": "Choices and forms inside a model's reply, answered in place.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "registryDependencies": [
+        "https://chai-ui.com/r/chai-theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/interactive-response.tsx",
+          "type": "registry:component",
+          "target": "@components/chai/interactive-response.tsx"
+        }
+      ]
+    },
+    {
+      "name": "image-generation",
+      "type": "registry:block",
+      "title": "Image generation",
+      "description": "A working image-generation page: Composer, the run and the Result Card, on Chai's mock engine until you add yours.",
+      "dependencies": [
+        "@chai-ui/react",
+        "@chai-ui/tokens"
+      ],
+      "registryDependencies": [
+        "https://chai-ui.com/r/composer.json",
+        "https://chai-ui.com/r/result-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/chai/image-generation.tsx",
+          "type": "registry:block",
+          "target": "@components/chai/image-generation.tsx"
+        }
+      ],
+      "categories": [
+        "ai",
+        "image-generation"
+      ]
+    }
+  ]
+}

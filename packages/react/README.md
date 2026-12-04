@@ -354,6 +354,25 @@ but keep their Material shapes. Contrast follows your theme: the
 colors Chai mixes from yours keep 4.5:1, and your own pairs (like
 `--primary-foreground` on `--primary`) are as your theme sets them.
 
+Or install with the shadcn CLI, which adds this package, the tokens and a
+`"use client"` wrapper in your components/chai folder that imports the three
+stylesheets:
+
+```sh
+npx shadcn add https://chai-ui.com/r/composer.json
+```
+
+| Item | What it adds |
+|---|---|
+| `composer`, `result-card`, `media-analyzer`, `edit-card`, `side-panel`, `interactive-response` | The component, with a place for your app's defaults |
+| `chai-provider` | `ChaiProvider` as a client component, for a server layout |
+| `chai-theme` | The three stylesheet imports (the components add it) |
+| `image-generation` | A working page: `Composer`, `useComposer` and `ResultCard` |
+
+Each is `https://chai-ui.com/r/<item>.json`. The wrappers only pass props
+through; the components and their logic stay in this package, so updates
+come with npm.
+
 ## What else this package ships
 
 - **`MediaAnalyzer`** — drop in an image, video, or audio clip and get a
