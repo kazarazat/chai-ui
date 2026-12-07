@@ -39,6 +39,10 @@ as five packages that share one version:
   as `composer.run`. Components render on the server (SvelteKit), so
   browser-only APIs belong in effects or event handlers, never in
   `onDestroy` or the script body; `server-render.ssr.test.ts` checks it.
+- `packages/registry` (`@chai-ui/registry`, private, never published): the
+  shadcn/ui registry at chai-ui.com/r, thin wrappers over `@chai-ui/react`.
+  `@chai-ui/react`'s build runs `shadcn build` here and ships the JSON in its
+  own `dist/r`.
 - `packages/shared` (`@chai-ui/shared`, private, never published): the one
   stylesheet, `DESIGN.md`, and the contract tests every binding builds and
   tests from, so no binding is another's source.
@@ -90,7 +94,9 @@ A new component touches more than its own files. In this repo:
    (including "passes axe"), run by a `<Name>.browser.test` in every
    binding, and a case in Svelte's `server-render.ssr.test.ts`.
 5. **Packaging:** use it in each smoke-test app under `sandbox/`, so
-   `pnpm pack-test` proves the export ships.
+   `pnpm pack-test` proves the export ships. For React, also add its wrapper
+   to `packages/registry` (file in `registry/chai/`, entry in `registry.json`;
+   see its README).
 6. **Docs:** the root README's component table; each binding's README
    ("What's in the package", and the React README's section with an
    example); `packages/shared/DESIGN.md` (§1 "Pick the component" and §5's
