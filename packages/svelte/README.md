@@ -13,8 +13,8 @@
 # @chai-ui/svelte
 
 Chai UI for Svelte: drop-in components for the input and output surfaces of
-generative-media apps: a prompt composer, a media-to-prompt analyzer, a result card and an
-edit card, with the AI work built in and wired to Fal.ai, OpenRouter, Vercel
+generative-media apps: a prompt composer, a media-to-prompt analyzer, a result card, an
+edit card, a side panel and an interactive response, with the AI work built in and wired to Fal.ai, OpenRouter, Vercel
 AI Gateway or your own engine. Everything is controlled: you own the state,
 and the components render it.
 
@@ -36,7 +36,7 @@ switch between React, Vue and Svelte.
 pnpm add @chai-ui/svelte @chai-ui/core @chai-ui/tokens
 ```
 
-Svelte 5, in SvelteKit or a plain Svelte app. No Chai-specific build setup:
+Svelte 5.20 or later, in SvelteKit or a plain Svelte app. No Chai-specific build setup:
 the package ships `.svelte` files that your app compiles, and the
 components render on the server too.
 

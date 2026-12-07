@@ -143,9 +143,10 @@ colors are driven by Chai tokens, not the other way around.
 
 | Layer | Pattern | Use it for |
 |---|---|---|
-| Root palette | `--chai-color-root-{gray, green, amber, red}-*` | Nothing directly. It only feeds the layers below. `green-50` (`#009747`) is the brand green. |
+| Root palette | `--chai-color-root-{gray, green, amber, red, cyan, magenta, orange, blue, violet}-*` | Nothing directly. It only feeds the layers below. `green-50` (`#009747`) is the brand green. |
 | Brand and state | `--chai-color-semantic-{accent, accent-hover, accent-subtle, accent-soft, accent-text, text-on-accent, warning, warning-subtle, danger, danger-subtle}` | The brand green and state colors. Use `accent` for fills, icons and focus rings, and `accent-text` for green text (`accent` is only 3.8:1 on white). |
 | Controls | `--chai-color-semantic-control-{surface, surface-hover, surface-raised, field, pill, track, divider, border, border-soft, border-faint, text-strong, text, text-muted}`, `--chai-color-semantic-menu-item-hover` | The pure grays the components are built from. `menu-item-hover` is gray, and green in the dark theme. |
+| Code | `--chai-color-semantic-code-{keyword, string, number, function, type, attribute, comment}` | Syntax colors in code blocks. Each meets WCAG AA in the light and dark themes. |
 | Drop zone | `--chai-color-semantic-dropzone-{surface, border}` | The Media Analyzer's drop zone: a green wash, neutral with a green border in the dark theme. |
 | Overlays and media | `--chai-color-semantic-{overlay, on-overlay, scrim, media-backdrop}` | Buttons and backdrops on top of images and video. The same in both themes. |
 | Dark theme | `data-chai-theme="dark"` on `<html>` or any ancestor | Opt-in. Every semantic role except the overlays and media roles takes its dark value (`color.dark` in `tokens.json`), and Material follows. The accent becomes `green-60`. |
