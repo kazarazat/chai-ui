@@ -7,8 +7,37 @@ component's props and the docs site's `llms.txt`. This file covers how to
 use the pieces correctly: which component to pick, which tokens to use,
 which states you get for free, and what not to build.
 
+Supported: React 18.3 and 19, Vue 3.5+, Svelte 5.20+. A coding agent
+setting Chai up in an app should also read the agent skill,
+https://github.com/kazarazat/chai-ui/tree/main/skills/chai-ui: install,
+styles, the server route and a working page, step by step. What each
+token is for is in `@chai-ui/tokens` itself (`tokenDescriptions`, with
+values in `flatTokens`).
+
 If this file and the code disagree, the code wins. Please report the
 mismatch.
+
+## Invariants
+
+Break one of these and nothing throws: the app runs and looks wrong, or
+does nothing. Check them first.
+
+| Rule | If you skip it |
+|---|---|
+| Import `@chai-ui/tokens/css` before the binding's `style.css` | Components render with no colors, spacing or corners |
+| With your own font, import `style-without-fonts.css` instead of `style.css` and set `--chai-type-family-material` | Roboto still loads, and the components ignore your font |
+| Pass `engine` to `useComposer` (e.g. `createFalEngine()`) | It falls back to `mockEngine`: placeholder output, no error, no network call |
+| Serve `/api/chai/*` with `createChaiHandler` on your server, keys in its environment | Every real run fails with an error on its ResultCard. Never put a key in the browser instead |
+| With a Model menu (`onModelChange`), the person picks a model, or you set `autoSelectModel` | Submit stays disabled, and looks broken to anyone testing it |
+| Set `defaultUseCase` (or a controlled `useCase`) for an image or video app | With no use case picked, a submit is a text request |
+| Click submit to send | Enter adds a new line; it never submits |
+| Wrap the app in `ChaiProvider`, or pass `textEngine` | Text requests get mock replies and the Enhance button is hidden |
+| In Vue and Svelte, render `ChaiProvider` in a parent of the component that calls `useComposer` | The hook can't see a provider in its own component and behaves as if there were none |
+| In Next.js App Router, use Chai from a `"use client"` component | The packages carry no `"use client"`, so a server component fails to build |
+| Keep every value in your state: `value` / `onChange` and the other pairs | Typing, picks and attachments do nothing |
+| Dark theme: set `data-chai-theme="dark"` on `<html>` or an ancestor | Nothing reads `prefers-color-scheme`; Chai stays light |
+| In a shadcn/ui app, import `themes/shadcn.css` after `style-without-fonts.css` | Chai keeps its own green and corners, apart from your app |
+| Restyle through `--chai-*` variables (§4) | Rules on internal `.chai-*__*` classes break without notice |
 
 ## 1. Pick the component, don't rebuild it
 
@@ -51,7 +80,8 @@ use these names: `Results`, `Compare`, `ModelPicker`,
    `createFalEngine`, `createOpenRouterEngine` or `createVercelEngine`. In production, set the
    handler's `authorize` and `allowedModels`.
 6. **Media generation and reasoning are separate choices.** `engine`
-   generates media and defaults to Fal.ai. `ChaiProvider`'s
+   generates media. Fal.ai (`createFalEngine`) is the suggested one; with
+   no `engine`, `useComposer` uses `mockEngine`. `ChaiProvider`'s
    reasoning models power Enhance, routing and text requests. Defaults:
    Claude Opus 5 for text and images, Gemini 3.8 Flash for video and
    audio, on OpenRouter. They're suggestions; respect a builder's own
@@ -277,5 +307,5 @@ TypeScript enforces the component APIs: controlled props, typed submit
 payloads, and typed engine and result shapes. `ResultCard`'s `onAction`
 is a plain `string` so it can carry your own `moreActions` ids, which
 means a misspelled action name isn't caught. Nothing checks your
-app's own CSS or markup yet, so sections 1–6 above are guidance there, not
+app's own CSS or markup yet, so the invariants and sections 1–6 above are guidance there, not
 guarantees.
