@@ -1,5 +1,13 @@
 # @chai-ui/react
 
+## 1.8.1
+
+### Patch Changes
+
+- a9022cb: DESIGN.md opens with an Invariants table: the setup rules that fail silently (CSS order, the server route, the mock engine fallback, submit waiting for a model, Enter not submitting, provider placement in Vue and Svelte, `"use client"` in Next.js, the opt-in dark theme), each with what goes wrong. It also states the supported framework versions, points to the agent skill and to `tokenDescriptions`, and corrects rule 6: with no `engine`, `useComposer` uses `mockEngine`, not Fal.ai.
+- @chai-ui/core@1.8.1
+  - @chai-ui/tokens@1.8.1
+
 ## 1.8.0
 
 ### Minor Changes
