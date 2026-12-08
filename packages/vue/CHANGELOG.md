@@ -1,5 +1,13 @@
 # @chai-ui/vue
 
+## 1.8.2
+
+### Patch Changes
+
+- 2b7b477: The Composer's submit button now looks disabled while it can't send (no prompt yet, or no model picked): the arrow is dimmed to MD3's disabled level (38%), with no hover or press highlight and a not-allowed cursor. Before, the arrow showed at full strength and highlighted on hover, so it read as enabled and broken. Light and dark theme, all three bindings.
+- @chai-ui/core@1.8.2
+  - @chai-ui/tokens@1.8.2
+
 ## 1.8.1
 
 ### Patch Changes
