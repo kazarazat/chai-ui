@@ -1105,14 +1105,21 @@
    valid prompt. Not M3's "surface" variant: a green-seeded theme's own
    surface containers still pick up a faint tint from dynamic color, so
    overriding the secondary-variant custom properties directly was the only
-   way to get a genuinely flat rest state. MD3's own hover state layer
-   (unaffected by these overrides) still gives the "slight color change on
-   hover" the mock wants, with no extra rule needed. Once `[data-ready]` is
+   way to get a genuinely flat rest state. Once `[data-ready]` is
    set, neither override applies and `<md-fab>`'s real `variant="secondary"`
    colors (the brand-green bridge) show through on their own. */
 .chai-composer__submit:not([data-ready]) {
   --md-fab-secondary-container-color: transparent;
-  --md-fab-secondary-icon-color: var(--chai-composer-text);
+  /* Not ready means disabled (no prompt yet, or no model picked), so the
+     arrow uses MD3's disabled-content spec (38%), with no hover or press
+     highlight. At full strength, testers read it as enabled and broken. */
+  --md-fab-secondary-icon-color: color-mix(in srgb, var(--chai-composer-text) 38%, transparent);
+  --md-fab-secondary-hover-icon-color: var(--md-fab-secondary-icon-color);
+  --md-fab-secondary-focus-icon-color: var(--md-fab-secondary-icon-color);
+  --md-fab-secondary-pressed-icon-color: var(--md-fab-secondary-icon-color);
+  --md-fab-hover-state-layer-opacity: 0;
+  --md-fab-pressed-state-layer-opacity: 0;
+  cursor: not-allowed;
 }
 
 /* Retry state — real `--chai-color-semantic-danger*` tokens, not this
