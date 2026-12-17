@@ -42,7 +42,15 @@
   const streaming = $derived(result.status === "running" && kind === "text");
   const pending = $derived((result.status === "queued" || result.status === "running") && !streaming);
 
+  // An image can finish loading after this block is gone (sliding out, or the
+  // card unmounted): its size no longer matters then.
+  let live = true;
+  $effect(() => () => {
+    live = false;
+  });
+
   function onload(e: Event) {
+    if (!live) return;
     const img = e.currentTarget as HTMLImageElement;
     onDimensions(img.naturalWidth, img.naturalHeight);
   }

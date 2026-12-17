@@ -61,6 +61,7 @@
   import { usePageSlide } from "./page-slide.svelte.js";
   import Pagination from "./primitives/Pagination.svelte";
   import { styleString } from "./style.js";
+  import { createTimers } from "./timers.js";
 
   let {
     versions,
@@ -115,7 +116,11 @@
   const hasImage = $derived(Boolean(version?.src || version?.from));
 
   // A region being drawn, not yet checked into the Composer.
-  let draft = $state<EditRegion | null>(null);
+  // Raw, not deep state: it's only ever replaced, and regions built from it go to the
+  // parent, which must get plain objects it can clone or store.
+  let draft = $state.raw<EditRegion | null>(null);
+  const timers = createTimers();
+  $effect(() => () => timers.clear());
   let selectedId = $state<string | null>(null);
   let text = $state("");
   let hidden = $state(false);
@@ -334,7 +339,7 @@
     // With no share sheet the link is copied; say so, or the click looks like nothing happened.
     if ((await shareMedia(v.src)) === "copied") {
       linkCopied = true;
-      setTimeout(() => (linkCopied = false), 1500);
+      timers.set(() => (linkCopied = false), 1500);
     }
     onEvent?.(editCardEvents.action("share"));
     onAction?.("share", v);

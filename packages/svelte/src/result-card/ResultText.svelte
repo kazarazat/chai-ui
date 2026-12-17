@@ -23,7 +23,8 @@
   // A frame later on mount: set during mount, before the card's first paint,
   // the scroll position doesn't stick in Chromium.
   onMount(() => {
-    requestAnimationFrame(followNewest);
+    const frame = requestAnimationFrame(followNewest);
+    return () => cancelAnimationFrame(frame);
   });
   $effect(() => {
     void text;
