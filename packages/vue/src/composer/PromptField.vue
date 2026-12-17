@@ -5,7 +5,7 @@
  * hand. A `heading` gives it a visible label above a filled box (a world's
  * Environment and Character); without one it's the bar's plain prompt.
  */
-import { computed, onScopeDispose, ref, useId, watch } from "vue";
+import { computed, nextTick, onScopeDispose, ref, useId, watch } from "vue";
 import { enhanceRevealDurationMs, MAX_ANIMATE_ENHANCE_LENGTH } from "@chai-ui/core";
 import { OptimizeIcon, UndoIcon } from "../icons.js";
 
@@ -28,6 +28,16 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ change: [value: string] }>();
 const id = useId();
+
+// Controlled: if the parent keeps something other than what was typed (a
+// length limit, say), the field shows the parent's value. Vue won't patch
+// `:value` when the prop didn't change, so put it back by hand.
+async function onInput(e: Event) {
+  const el = e.target as HTMLTextAreaElement;
+  emit("change", el.value);
+  await nextTick();
+  if (el.value !== props.value) el.value = props.value;
+}
 
 // Grows with wrapped text from one line, instead of a fixed row count.
 const textarea = ref<HTMLTextAreaElement>();
@@ -129,7 +139,7 @@ function onOptimizeClick() {
         :aria-describedby="hint ? `${id}-hint` : undefined"
         rows="1"
         :disabled="disabled || animating"
-        @input="emit('change', ($event.target as HTMLTextAreaElement).value)"
+        @input="onInput"
         @focus="onFocus?.()"
       />
       <div v-if="animating" class="chai-composer__reveal chai-composer__type" aria-hidden="true">
@@ -149,7 +159,7 @@ function onOptimizeClick() {
       :aria-label="label ?? placeholder"
       rows="1"
       :disabled="disabled || animating"
-      @input="emit('change', ($event.target as HTMLTextAreaElement).value)"
+      @input="onInput"
     />
     <!-- The Enhance reveal: decorative, so hidden from screen readers, which read the textarea's final text. -->
     <div v-if="animating" class="chai-composer__reveal chai-composer__type" aria-hidden="true">
