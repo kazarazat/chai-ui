@@ -7,7 +7,7 @@ import type { DroppedMedia, MediaKind } from "./types.js";
  * auto-select routing and image analysis. A default, not a requirement —
  * pass any model id `reasoningEngine` can run.
  */
-export const DEFAULT_REASONING_MODEL = "anthropic/claude-opus-5";
+export const DEFAULT_REASONING_MODEL = "anthropic/claude-opus-5.5";
 
 /**
  * Suggested per-kind overrides for media Claude can't read. Gemini takes

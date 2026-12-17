@@ -900,7 +900,7 @@ export function composerContract(render: Render<ComposerProps>) {
       await expect.element(screen.getByText("Nano Banana Pro")).not.toBeInTheDocument();
       await expect.element(screen.getByText("Aspect ratio")).not.toBeInTheDocument();
       await screen.getByRole("button", { name: "Submit" }).click();
-      expect(onSubmit.mock.calls[0]![0]).toMatchObject({ modelId: "fal-ai/nano-banana-pro" });
+      expect(onSubmit.mock.calls[0]![0]).toMatchObject({ modelId: "google/nano-banana-3" });
     });
 
     it("shows a pick that isn't in the current list as unpicked, and won't submit it", async () => {

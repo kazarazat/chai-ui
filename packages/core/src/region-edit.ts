@@ -31,12 +31,12 @@ export const DEFAULT_MAX_REGIONS = 6;
  * Edit models on Fal that take regions with their own instructions. A
  * suggested default list, not a requirement: any `ModelOption` can be
  * offered, and one without `regionFormat` gets its regions in words.
- * Verified against Fal's catalog 2026-10-03.
+ * Verified against Fal's catalog 2026-12-17.
  */
 export const PRECISE_EDIT_MODELS: ModelOption[] = [
   {
-    id: "blackforestlabs/flux-3/edit-image",
-    label: "Flux 3 Image",
+    id: "blackforestlabs/flux-3.1/edit-image",
+    label: "Flux 3.1 Image",
     provider: "Black Forest Labs",
     speed: "standard",
     regionFormat: "flux-3-boxes",

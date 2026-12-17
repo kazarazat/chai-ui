@@ -30,7 +30,7 @@ describe("buildFalRequestBody", () => {
   });
 
   it("sends the aspect ratio as aspect_ratio", () => {
-    expect(buildFalRequestBody({ prompt: "a red mug", model: "fal-ai/nano-banana-pro", aspectRatio: "16:9" })).toEqual({
+    expect(buildFalRequestBody({ prompt: "a red mug", model: "google/nano-banana-3", aspectRatio: "16:9" })).toEqual({
       prompt: "a red mug",
       aspect_ratio: "16:9",
     });
@@ -178,12 +178,12 @@ describe("createFalEngine", () => {
     const photo = { src: "data:image/png;base64,AA", kind: "image" as const };
     const image = mockThreeCallSequence({ result: { images: [{ url: "https://x/img.png" }] } });
     await createFalEngine({ fetchImpl: image, pollIntervalMs: 0 }).generate({
-      modelId: "fal-ai/nano-banana-pro",
+      modelId: "google/nano-banana-3",
       prompt: "a mug",
       attachments: [photo],
       aspectRatio: "4:5",
     });
-    expect(image.mock.calls[0]![0]).toBe("/api/chai/fal/fal-ai/nano-banana-pro/edit");
+    expect(image.mock.calls[0]![0]).toBe("/api/chai/fal/google/nano-banana-3/edit");
     expect(JSON.parse(image.mock.calls[0]![1].body)).toEqual({ prompt: "a mug", aspect_ratio: "4:5", image_urls: [photo.src] });
 
     // MiniMax's image-to-video takes no ratio: the store already fitted the image to it.
@@ -200,8 +200,8 @@ describe("createFalEngine", () => {
 
     // Without images, the model's own endpoint as before.
     const plain = mockThreeCallSequence({ result: { images: [{ url: "https://x/img.png" }] } });
-    await createFalEngine({ fetchImpl: plain, pollIntervalMs: 0 }).generate({ modelId: "fal-ai/nano-banana-pro", prompt: "a mug", attachments: [], aspectRatio: "4:5" });
-    expect(plain.mock.calls[0]![0]).toBe("/api/chai/fal/fal-ai/nano-banana-pro");
+    await createFalEngine({ fetchImpl: plain, pollIntervalMs: 0 }).generate({ modelId: "google/nano-banana-3", prompt: "a mug", attachments: [], aspectRatio: "4:5" });
+    expect(plain.mock.calls[0]![0]).toBe("/api/chai/fal/google/nano-banana-3");
   });
 
   it("runs a builder's own model as its withImages endpoint, and drops a ratio that endpoint doesn't list", async () => {

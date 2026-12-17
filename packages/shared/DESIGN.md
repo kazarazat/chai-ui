@@ -83,7 +83,7 @@ use these names: `Results`, `Compare`, `ModelPicker`,
    generates media. Fal.ai (`createFalEngine`) is the suggested one; with
    no `engine`, `useComposer` uses `mockEngine`. `ChaiProvider`'s
    reasoning models power Enhance, routing and text requests. Defaults:
-   Claude Opus 5 for text and images, Gemini 3.8 Flash for video and
+   Claude Opus 5.5 for text and images, Gemini 3.8 Flash for video and
    audio, on OpenRouter. They're suggestions; respect a builder's own
    `reasoningModel`, `reasoningModelByKind` and `reasoningEngine`.
 7. **Suggest models, never require them.** With no `models`, Composer and

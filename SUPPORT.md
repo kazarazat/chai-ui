@@ -35,7 +35,7 @@ Vercel AI Gateway (text and image models through one OpenAI-compatible
 endpoint; no video yet).
 Any other provider works through a custom engine: one `generate()` method.
 
-**Can I change the reasoning models?** Yes. The defaults are Claude Opus 5
+**Can I change the reasoning models?** Yes. The defaults are Claude Opus 5.5
 for text and images and Gemini 3.8 Flash for video and audio. Override them
 with `ChaiProvider`'s `reasoningModel` and `reasoningModelByKind`, e.g.
 `qwen/qwen3.8-omni-flash` for lower-cost video and audio.

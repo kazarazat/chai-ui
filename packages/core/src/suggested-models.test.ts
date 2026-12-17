@@ -41,10 +41,10 @@ describe("suggested models", () => {
   });
 
   it("sends an edit model's aspect ratio in its own field", () => {
-    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "openai/gpt-image-2/edit", aspectRatio: "16:9" })).toMatchObject({
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "openai/gpt-image-2.6/flare/edit", aspectRatio: "16:9" })).toMatchObject({
       image_size: "landscape_16_9",
     });
-    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "fal-ai/nano-banana-pro/edit", aspectRatio: "4:5" })).toMatchObject({
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "google/nano-banana-3/edit", aspectRatio: "4:5" })).toMatchObject({
       aspect_ratio: "4:5",
     });
   });
@@ -52,21 +52,21 @@ describe("suggested models", () => {
 
 describe("buildFalRequestBody with suggested models", () => {
   it("sends Kling its image as start_image_url", () => {
-    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "fal-ai/kling-video/v3/pro/image-to-video" })).toEqual({
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "kling/v4/image-to-video" })).toEqual({
       prompt: "p",
       start_image_url: image.src,
     });
   });
 
   it("sends edit models every image as image_urls", () => {
-    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "fal-ai/nano-banana-pro/edit" })).toEqual({
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "google/nano-banana-3/edit" })).toEqual({
       prompt: "p",
       image_urls: [image.src],
     });
   });
 
-  it("sends GPT Image 2 a named image_size", () => {
-    expect(buildFalRequestBody({ prompt: "p", model: "openai/gpt-image-2", aspectRatio: "16:9" })).toEqual({
+  it("sends GPT Image 2.6 a named image_size", () => {
+    expect(buildFalRequestBody({ prompt: "p", model: "openai/gpt-image-2.6/flare/text-to-image", aspectRatio: "16:9" })).toEqual({
       prompt: "p",
       image_size: "landscape_16_9",
     });
