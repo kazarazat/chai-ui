@@ -26,6 +26,7 @@ import {
 } from "@chai-ui/core";
 import SearchMenu from "./primitives/SearchMenu.vue";
 import { CheckIcon, CloseSymbolIcon, MixedMediaIcon } from "./icons.js";
+import { handler, type Listener } from "./listener.js";
 
 const props = defineProps<{
   /** The agent's words above the element. */
@@ -35,9 +36,9 @@ const props = defineProps<{
   /** The answer, once there is one: pass a saved answer to show it locked after a reload. */
   answer?: InteractiveAnswer | null;
   /** Called once, when the person answers (`@answer`). Send it on to your agent. */
-  onAnswer?: (answer: InteractiveAnswer) => void;
+  onAnswer?: Listener<(answer: InteractiveAnswer) => void>;
   /** Analytics (`@event`): the element shown, and answered (kinds and counts only). */
-  onEvent?: (event: ChaiEvent) => void;
+  onEvent?: Listener<(event: ChaiEvent) => void>;
 }>();
 
 const own = ref<InteractiveAnswer | null>(null);
@@ -46,14 +47,14 @@ const id = useId();
 
 onMounted(() => {
   // Shown once, when it first appears unanswered (not when a saved thread reloads).
-  if (!locked.value) props.onEvent?.(interactiveResponseEvents.shown(props.element));
+  if (!locked.value) handler(props.onEvent)?.(interactiveResponseEvents.shown(props.element));
 });
 
 function submit(next: InteractiveAnswer) {
   if (locked.value) return;
   own.value = next;
-  props.onEvent?.(interactiveResponseEvents.answered(props.element, next));
-  props.onAnswer?.(next);
+  handler(props.onEvent)?.(interactiveResponseEvents.answered(props.element, next));
+  handler(props.onAnswer)?.(next);
 }
 
 // Action

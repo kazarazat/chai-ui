@@ -27,6 +27,7 @@ import {
 } from "@chai-ui/core";
 import { ArrowForwardIcon, AudioIcon, MixedMediaIcon, RemoveIcon, StopIcon, VideoIcon } from "./icons.js";
 import SearchMenu from "./primitives/SearchMenu.vue";
+import { handler, type Listener } from "./listener.js";
 
 const props = withDefaults(
   defineProps<{
@@ -47,9 +48,9 @@ const props = withDefaults(
     submitting?: boolean;
     submitError?: string | null;
     /** With a listener, submit turns into stop while `submitting` (wire it to `useMediaAnalyzer`'s `cancel`); without one, submit is just disabled. */
-    onAbort?: () => void;
+    onAbort?: Listener<() => void>;
     /** Front-end analytics (`@event`): attach and remove media, model, auto-select and prompt length picks, submit, stop, and an analysis finishing, one `ChaiEvent` each. No file names or contents. */
-    onEvent?: (event: ChaiEvent) => void;
+    onEvent?: Listener<(event: ChaiEvent) => void>;
   }>(),
   { maxAttachmentsByKind: () => DEFAULT_MAX_ATTACHMENTS_BY_KIND, models: () => [], modelsByKind: () => SUGGESTED_ANALYSIS_MODELS }
 );
@@ -102,7 +103,7 @@ async function handleFiles(files: FileList | null | undefined) {
   if (!files || files.length === 0) return;
   const { media, unsupported } = await readMediaFiles(files);
   unsupported.forEach((name) => emit("unsupportedFile", name));
-  props.onEvent?.(mediaAnalyzerEvents.mediaAttached(media.length, unsupported.length));
+  handler(props.onEvent)?.(mediaAnalyzerEvents.mediaAttached(media.length, unsupported.length));
   if (media.length === 0) return;
   const next = media.reduce((acc, m) => nextMediaAnalyzerAttachments(acc, m, props.maxAttachmentsByKind), props.attachments);
   const note = replacedNote(props.attachments, next);
@@ -123,22 +124,22 @@ function onFileChange(e: Event) {
 
 function remove(id: string) {
   const next = props.attachments.filter((a) => a.id !== id);
-  props.onEvent?.(mediaAnalyzerEvents.mediaRemoved(next.length));
+  handler(props.onEvent)?.(mediaAnalyzerEvents.mediaRemoved(next.length));
   emit("update:attachments", next);
 }
 
 function toggleAutoSelect(on: boolean) {
-  props.onEvent?.(mediaAnalyzerEvents.autoSelectToggled(on));
+  handler(props.onEvent)?.(mediaAnalyzerEvents.autoSelectToggled(on));
   emit("update:autoSelectModel", on);
 }
 
 function pickModel(id: string) {
-  props.onEvent?.(mediaAnalyzerEvents.modelPicked(kind.value, id));
+  handler(props.onEvent)?.(mediaAnalyzerEvents.modelPicked(kind.value, id));
   emit("update:modelId", id);
 }
 
 function pickLength(length: MediaAnalysisPromptLength) {
-  props.onEvent?.(mediaAnalyzerEvents.promptLengthPicked(length));
+  handler(props.onEvent)?.(mediaAnalyzerEvents.promptLengthPicked(length));
   emit("update:promptLength", length);
 }
 
@@ -149,7 +150,7 @@ watch(
   () => props.submitting,
   (now, was) => {
     if (was && !now) {
-      if (!stopped) props.onEvent?.(mediaAnalyzerEvents.finished(props.submitError ? "error" : "done"));
+      if (!stopped) handler(props.onEvent)?.(mediaAnalyzerEvents.finished(props.submitError ? "error" : "done"));
       stopped = false;
     }
   }
@@ -158,10 +159,10 @@ watch(
 function onSubmitClick() {
   if (showStop.value) {
     stopped = true;
-    props.onEvent?.(mediaAnalyzerEvents.stopped());
-    props.onAbort?.();
+    handler(props.onEvent)?.(mediaAnalyzerEvents.stopped());
+    handler(props.onAbort)?.();
   } else if (!isSubmitDisabled.value && !props.submitting) {
-    props.onEvent?.(
+    handler(props.onEvent)?.(
       mediaAnalyzerEvents.submitted(kind.value, props.attachments.length, props.autoSelectModel, props.promptLength, Boolean(props.submitError))
     );
     emit("submit", {
