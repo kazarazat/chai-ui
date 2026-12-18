@@ -46,12 +46,12 @@ describe("suggested models", () => {
     expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: withImages, aspectRatio: ratio })).toEqual({ prompt: "p", ...fields });
   });
 
-  it("adds newer versions after the models already listed, so each list's first model stays", () => {
-    expect((["text-to-image", "text-to-video", "image-to-video", "image-edit"] as const).map((u) => suggestedModels(u)[0]!.id)).toEqual([
-      "fal-ai/nano-banana-pro",
-      "minimax/h3-max/text-to-video",
-      "fal-ai/kling-video/v3/pro/image-to-video",
-      "blackforestlabs/flux-3/edit-image",
+  it("puts newer versions first, and the ones they replace last", () => {
+    expect((["text-to-image", "text-to-video", "image-to-video", "image-edit"] as const).map((u) => [suggestedModels(u)[0]!.id, suggestedModels(u).at(-1)!.id])).toEqual([
+      ["google/nano-banana-3", "openai/gpt-image-2"],
+      ["minimax/h3-max/text-to-video", "fal-ai/kling-video/v3/pro/text-to-video"],
+      ["kling/v4/image-to-video", "fal-ai/kling-video/v3/pro/image-to-video"],
+      ["blackforestlabs/flux-3.1/edit-image", "openai/gpt-image-2/edit"],
     ]);
   });
 

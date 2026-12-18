@@ -271,7 +271,7 @@ const { run, runs, submit, edit } = useComposer({ engine: createFalEngine({ outp
 {edit && <EditCard {...edit} maxRegions={SUGGESTED_EDIT_MODELS[0].maxRegions} />}
 <Composer
   useCase={useCase}                                  // set to EDIT_IMAGE_USE_CASE on the attach menu's "edit-image"
-  // no models: edit mode offers SUGGESTED_EDIT_MODELS (Flux 3 Image first, regions as boxes); any edit model works
+  // no models: edit mode offers SUGGESTED_EDIT_MODELS (Flux 3.1 Image first, regions as boxes); any edit model works
   regions={edit?.regions}
   onRegionsChange={edit?.onRegionsChange}
   onSubmit={submit}

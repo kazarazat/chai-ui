@@ -35,16 +35,16 @@ export const DEFAULT_MAX_REGIONS = 6;
  */
 export const PRECISE_EDIT_MODELS: ModelOption[] = [
   {
-    id: "blackforestlabs/flux-3/edit-image",
-    label: "Flux 3 Image",
+    id: "blackforestlabs/flux-3.1/edit-image",
+    label: "Flux 3.1 Image",
     provider: "Black Forest Labs",
     speed: "standard",
     regionFormat: "flux-3-boxes",
     maxRegions: DEFAULT_MAX_REGIONS,
   },
   {
-    id: "blackforestlabs/flux-3.1/edit-image",
-    label: "Flux 3.1 Image",
+    id: "blackforestlabs/flux-3/edit-image",
+    label: "Flux 3 Image",
     provider: "Black Forest Labs",
     speed: "standard",
     regionFormat: "flux-3-boxes",

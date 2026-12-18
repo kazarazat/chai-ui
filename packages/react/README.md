@@ -575,7 +575,7 @@ import { Composer, EditCard, EDIT_IMAGE_USE_CASE, SUGGESTED_EDIT_MODELS, useComp
 
 const editImage = useCase?.edit ? (attachments.find((a) => a.kind === "image") ?? null) : null;
 const { run, submit, edit } = useComposer({ engine: createFalEngine({ outputKind: "image" }), editImage });
-// The pick decides how many regions it takes (Flux 3 Image's until one is picked).
+// The pick decides how many regions it takes (Flux 3.1 Image's until one is picked).
 const model = SUGGESTED_EDIT_MODELS.find((m) => m.id === modelId) ?? SUGGESTED_EDIT_MODELS[0];
 
 {edit && <EditCard {...edit} maxRegions={model?.maxRegions} />}
@@ -599,9 +599,9 @@ const model = SUGGESTED_EDIT_MODELS.find((m) => m.id === modelId) ?? SUGGESTED_E
 - **Submitting.** An edit needs the image plus a whole-image prompt, a
   region, or both. Regions carry their own instructions, so the prompt can
   stay empty.
-- **Models.** In edit mode Composer offers `SUGGESTED_EDIT_MODELS`: Flux 3
-  Image first, then Nano Banana Pro, GPT Image 2 and the newer Flux 3.1
-  Image, Nano Banana 3 and GPT Image 2.6. Both Flux models read each
+- **Models.** In edit mode Composer offers `SUGGESTED_EDIT_MODELS`: Flux 3.1
+  Image first, then Nano Banana 3, GPT Image 2.6 and the older Flux 3
+  Image, Nano Banana Pro and GPT Image 2. Both Flux models read each
   region as a box. Offer any edit model you like; one without a `regionFormat`
   gets its regions described in words, which is less precise. Change how
   the prompt is built with `useComposer`'s `editPrompt`.
