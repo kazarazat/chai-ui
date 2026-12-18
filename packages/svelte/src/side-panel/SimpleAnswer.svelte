@@ -4,6 +4,7 @@
   import Icon from "../Icon.svelte";
   import type { ResultCardVote } from "../result-card/types.js";
   import { CopyIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from "../icons.js";
+  import { createTimers } from "../timers.js";
 
   let {
     result,
@@ -21,12 +22,15 @@
   const text = $derived(sidePanelAnswerText(result));
   const streaming = $derived(result?.status === "queued" || result?.status === "running");
 
+  const timers = createTimers();
+  $effect(() => () => timers.clear());
+
   function copy() {
     onAction("copy");
     navigator.clipboard?.writeText(text).then(
       () => {
         copied = true;
-        setTimeout(() => (copied = false), 1500);
+        timers.set(() => (copied = false), 1500);
       },
       () => undefined
     );

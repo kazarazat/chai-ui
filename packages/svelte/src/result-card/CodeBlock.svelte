@@ -3,6 +3,7 @@
   import { highlightCode, type ReplySegment } from "@chai-ui/core";
   import Icon from "../Icon.svelte";
   import { CheckSymbolIcon, CopyIcon, DataObjectIcon } from "../icons.js";
+  import { createTimers } from "../timers.js";
 
   let {
     segment,
@@ -29,10 +30,13 @@
     };
   });
 
+  const timers = createTimers();
+  $effect(() => () => timers.clear());
+
   function copy() {
     navigator.clipboard?.writeText(segment.code).catch(() => {});
     copied = true;
-    setTimeout(() => (copied = false), 1500);
+    timers.set(() => (copied = false), 1500);
     onCopy();
   }
 </script>

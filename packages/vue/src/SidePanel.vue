@@ -29,6 +29,7 @@ import SimpleAnswer from "./side-panel/SimpleAnswer.vue";
 import type { ResultCardVote } from "./result-card/types.js";
 import { useComposer } from "./useComposer.js";
 import { CloseSymbolIcon, NewChatIcon, PageIcon, SparkleIcon } from "./icons.js";
+import { handler, type Listener } from "./listener.js";
 
 const props = withDefaults(
   defineProps<{
@@ -44,7 +45,7 @@ const props = withDefaults(
     contained?: boolean;
     /** Open state (`v-model:open`). Leave it out and the panel keeps its own, starting from `defaultOpen`. */
     open?: boolean;
-    "onUpdate:open"?: (open: boolean) => void;
+    "onUpdate:open"?: Listener<(open: boolean) => void>;
     defaultOpen?: boolean;
     /** The floating button that opens the panel. Turn it off to open the panel from your own button with `open`. */
     launcher?: boolean;
@@ -66,7 +67,7 @@ const props = withDefaults(
     textEngine?: GenerationEngine;
     textModel?: string;
     /** Front-end analytics (`@event`) from the panel, its Composer and its answers, one `ChaiEvent` each. */
-    onEvent?: (event: ChaiEvent) => void;
+    onEvent?: Listener<(event: ChaiEvent) => void>;
   }>(),
   {
     side: "right",
@@ -141,14 +142,14 @@ function reset() {
 }
 
 function setOpen(next: boolean) {
-  props.onEvent?.(next ? sidePanelEvents.opened() : sidePanelEvents.closed(turns.value.length));
+  handler(props.onEvent)?.(next ? sidePanelEvents.opened() : sidePanelEvents.closed(turns.value.length));
   if (!next) reset();
   if (props.open === undefined) openState.value = next;
-  props["onUpdate:open"]?.(next);
+  handler(props["onUpdate:open"])?.(next);
 }
 
 function newChat() {
-  props.onEvent?.(sidePanelEvents.newChat(turns.value.length));
+  handler(props.onEvent)?.(sidePanelEvents.newChat(turns.value.length));
   reset();
 }
 
@@ -171,7 +172,7 @@ function ask(prompt: string, payload?: ComposerSubmitPayload) {
 }
 
 function useTip(tip: string, index: number) {
-  props.onEvent?.(sidePanelEvents.tipUsed(index));
+  handler(props.onEvent)?.(sidePanelEvents.tipUsed(index));
   ask(tip);
 }
 
@@ -185,7 +186,7 @@ function vote(turnId: string, v: "like" | "dislike") {
 }
 
 function simpleAction(turn: SidePanelThreadTurn, action: "like" | "dislike" | "retry" | "copy") {
-  props.onEvent?.(resultCardEvents.action(action));
+  handler(props.onEvent)?.(resultCardEvents.action(action));
   if (action === "like" || action === "dislike") vote(turn.id, action);
   else if (action === "retry") retry(turn);
 }
@@ -197,7 +198,7 @@ function cardAction(turn: SidePanelThreadTurn, newest: boolean, action: string) 
 }
 
 function setPage(on: boolean) {
-  props.onEvent?.(sidePanelEvents.pageContextToggled(on));
+  handler(props.onEvent)?.(sidePanelEvents.pageContextToggled(on));
   pageOn.value = on;
 }
 

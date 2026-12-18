@@ -32,6 +32,7 @@
   import ResultMedia from "./result-card/ResultMedia.svelte";
   import VideoPlayer from "./result-card/VideoPlayer.svelte";
   import type { ResultCardMoreAction, ResultCardVote } from "./result-card/types.js";
+  import { createTimers } from "./timers.js";
 
   let {
     results,
@@ -140,9 +141,12 @@
     }
   });
 
+  const timers = createTimers();
+  $effect(() => () => timers.clear());
+
   function flash(set: (on: boolean) => void) {
     set(true);
-    setTimeout(() => set(false), 1500);
+    timers.set(() => set(false), 1500);
   }
 
   function copyPrompt() {

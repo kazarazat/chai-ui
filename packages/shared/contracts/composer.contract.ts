@@ -245,8 +245,9 @@ export function composerContract(render: Render<ComposerProps>) {
     it("records, transcribes, and adds the transcript to the prompt without submitting", async () => {
       stubMic();
       const onSubmit = vi.fn();
+      const onEvent = vi.fn();
       const transcribe = vi.fn().mockResolvedValue("on an oak table");
-      const screen = harness({ value: "a red mug", onSubmit, voiceInput: { transcribe } });
+      const screen = harness({ value: "a red mug", onSubmit, voiceInput: { transcribe }, onEvent });
       await screen.getByRole("button", { name: "Start voice input" }).click();
       await expect.element(screen.getByRole("status")).toHaveTextContent("Recording");
       // While recording: a waveform stands in for the prompt, and there's no submit.
@@ -258,6 +259,7 @@ export function composerContract(render: Render<ComposerProps>) {
       expect(transcribe).toHaveBeenCalledWith(expect.objectContaining({ kind: "audio" }), expect.anything());
       expect(onSubmit).not.toHaveBeenCalled();
       await expect.element(screen.getByRole("button", { name: "Start voice input" })).toBeVisible();
+      expect(onEvent).toHaveBeenCalledWith({ name: "chai_composer_voice_started", properties: {} });
     });
 
     it("fills an empty prompt with the transcript alone", async () => {
