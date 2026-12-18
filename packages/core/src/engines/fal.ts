@@ -111,7 +111,7 @@ export function describeFalError(json: { error?: unknown; detail?: unknown }, fa
  */
 const IMAGE_LIST_MODELS = new Set(["blackforestlabs/flux-3/edit-image"]);
 
-/** Fal's named `image_size` values for the ratios they cover (FLUX.1, GPT Image 2). */
+/** Fal's named `image_size` values for the ratios they cover (FLUX.1, Flux 3 Klein, GPT Image 2.6). */
 export const FAL_NAMED_IMAGE_SIZES: Record<string, string> = {
   "1:1": "square_hd",
   "4:3": "landscape_4_3",
@@ -219,7 +219,7 @@ async function awaitFalJob(args: {
   return json;
 }
 
-/** The transcript in a Fal speech-to-text result: `text` (Wizper, Scribe, Cohere) or `output` (Fal's own, Nemotron). */
+/** The transcript in a Fal speech-to-text result: `text` (Wizper, Scribe, Cohere) or `output` (Fal's own). */
 export function extractFalTranscript(json: { text?: unknown; output?: unknown }): string | undefined {
   const text = typeof json.text === "string" ? json.text : typeof json.output === "string" ? json.output : undefined;
   return text?.trim();

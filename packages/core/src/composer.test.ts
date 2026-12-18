@@ -404,7 +404,7 @@ describe("createComposerStore", () => {
       const { result } = setup({}, reasoningWith(fakeEngine(generate)));
 
       await result.current.enhance!("a mug");
-      expect(generate.mock.calls[0]![0].modelId).toBe("anthropic/claude-opus-5");
+      expect(generate.mock.calls[0]![0].modelId).toBe("anthropic/claude-opus-5.5");
     });
 
     it("text requests use the provider's reasoning pair when no text engine is set", async () => {
@@ -413,7 +413,7 @@ describe("createComposerStore", () => {
 
       result.current.submit(payload({ useCase: TEXT_USE_CASE, modelId: null }));
       await vi.waitFor(() => expect(result.current.run?.results[0]!.status).toBe("done"));
-      expect(generate.mock.calls[0]![0].modelId).toBe("anthropic/claude-opus-5");
+      expect(generate.mock.calls[0]![0].modelId).toBe("anthropic/claude-opus-5.5");
     });
 
     it("the hook's own pair overrides the provider's", async () => {

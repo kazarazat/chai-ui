@@ -30,8 +30,29 @@ describe("suggested models", () => {
 
   it("points every withImages at a known model that takes images", () => {
     const withImages = [...SUGGESTED_FAL_MODELS.values()].filter((m) => m.withImages);
-    expect(withImages.length).toBe(9);
+    expect(withImages.length).toBe(14);
     for (const m of withImages) expect(SUGGESTED_FAL_MODELS.get(m.withImages!)?.falInput?.image).toBeDefined();
+  });
+
+  it.each([
+    ["fal-ai/nano-banana-pro", "fal-ai/nano-banana-pro/edit", { aspect_ratio: "4:3", image_urls: [image.src] }],
+    ["fal-ai/nano-banana-2", "fal-ai/nano-banana-2/edit", { aspect_ratio: "4:3", image_urls: [image.src] }],
+    ["blackforestlabs/flux-3/text-to-image", "blackforestlabs/flux-3/edit-image", { aspect_ratio: "4:3", image_urls: [image.src] }],
+    ["openai/gpt-image-2", "openai/gpt-image-2/edit", { image_size: "landscape_4_3", image_urls: [image.src] }],
+    ["fal-ai/kling-video/v3/pro/text-to-video", "fal-ai/kling-video/v3/pro/image-to-video", { start_image_url: image.src }],
+  ])("keeps %s beside its newer version, with its inputs in the right fields", (id, withImages, fields) => {
+    expect(SUGGESTED_FAL_MODELS.get(id)?.withImages).toBe(withImages);
+    const ratio = SUGGESTED_FAL_MODELS.get(withImages)?.aspectRatios ? "4:3" : undefined;
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: withImages, aspectRatio: ratio })).toEqual({ prompt: "p", ...fields });
+  });
+
+  it("puts newer versions first, and the ones they replace last", () => {
+    expect((["text-to-image", "text-to-video", "image-to-video", "image-edit"] as const).map((u) => [suggestedModels(u)[0]!.id, suggestedModels(u).at(-1)!.id])).toEqual([
+      ["google/nano-banana-3", "openai/gpt-image-2"],
+      ["minimax/h3-max/text-to-video", "fal-ai/kling-video/v3/pro/text-to-video"],
+      ["kling/v4/image-to-video", "fal-ai/kling-video/v3/pro/image-to-video"],
+      ["blackforestlabs/flux-3.1/edit-image", "openai/gpt-image-2/edit"],
+    ]);
   });
 
   it("gives edit models aspect ratios, and image-to-video only Veo's crops", () => {
@@ -41,10 +62,10 @@ describe("suggested models", () => {
   });
 
   it("sends an edit model's aspect ratio in its own field", () => {
-    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "openai/gpt-image-2/edit", aspectRatio: "16:9" })).toMatchObject({
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "openai/gpt-image-2.6/flare/edit", aspectRatio: "16:9" })).toMatchObject({
       image_size: "landscape_16_9",
     });
-    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "fal-ai/nano-banana-pro/edit", aspectRatio: "4:5" })).toMatchObject({
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "google/nano-banana-3/edit", aspectRatio: "4:5" })).toMatchObject({
       aspect_ratio: "4:5",
     });
   });
@@ -52,21 +73,21 @@ describe("suggested models", () => {
 
 describe("buildFalRequestBody with suggested models", () => {
   it("sends Kling its image as start_image_url", () => {
-    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "fal-ai/kling-video/v3/pro/image-to-video" })).toEqual({
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "kling/v4/image-to-video" })).toEqual({
       prompt: "p",
       start_image_url: image.src,
     });
   });
 
   it("sends edit models every image as image_urls", () => {
-    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "fal-ai/nano-banana-pro/edit" })).toEqual({
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: "google/nano-banana-3/edit" })).toEqual({
       prompt: "p",
       image_urls: [image.src],
     });
   });
 
-  it("sends GPT Image 2 a named image_size", () => {
-    expect(buildFalRequestBody({ prompt: "p", model: "openai/gpt-image-2", aspectRatio: "16:9" })).toEqual({
+  it("sends GPT Image 2.6 a named image_size", () => {
+    expect(buildFalRequestBody({ prompt: "p", model: "openai/gpt-image-2.6/flare/text-to-image", aspectRatio: "16:9" })).toEqual({
       prompt: "p",
       image_size: "landscape_16_9",
     });

@@ -113,7 +113,7 @@ credit:
 ```ts
 createChaiHandler({
   authorize: async (request) => Boolean(await getSession(request)), // false → 403
-  allowedModels: ["fal-ai/flux/schnell", "anthropic/claude-opus-5"], // any other model → 403
+  allowedModels: ["fal-ai/flux/schnell", "anthropic/claude-opus-5.5"], // any other model → 403
 });
 ```
 

@@ -116,7 +116,7 @@ Without these, anyone who reaches your site can spend your API credit:
 ```ts
 createChaiHandler({
   authorize: async (request) => Boolean(await getSession(request)), // false → 403
-  allowedModels: ["fal-ai/flux/schnell", "anthropic/claude-opus-5"], // anything else → 403
+  allowedModels: ["fal-ai/flux/schnell", "anthropic/claude-opus-5.5"], // anything else → 403
 });
 ```
 

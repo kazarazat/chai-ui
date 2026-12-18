@@ -46,10 +46,10 @@ describe("checkSuggestedModels", () => {
   it("reports a model that's gone, inactive, or changed its inputs", async () => {
     const fal = allFal();
     const [gone, inactive, ratios, kling, required] = [
-      "fal-ai/nano-banana-pro",
-      "fal-ai/nano-banana-2",
+      "google/nano-banana-3",
+      "google/nano-banana-2.1",
       "minimax/h3-max/text-to-video",
-      "fal-ai/kling-video/v3/pro/image-to-video",
+      "kling/v4/image-to-video",
       "fal-ai/veo3.1/fast",
     ];
     const at = (id: string) => fal.findIndex((f) => f.endpoint_id === id);

@@ -52,8 +52,9 @@ describe("buildRegionEditPrompt", () => {
 });
 
 describe("PRECISE_EDIT_MODELS", () => {
-  it("suggests Flux 3 Image with box support", () => {
-    expect(PRECISE_EDIT_MODELS[0]).toMatchObject({ id: "blackforestlabs/flux-3/edit-image", regionFormat: "flux-3-boxes" });
+  it("suggests Flux 3.1 Image, then Flux 3, with box support", () => {
+    expect(PRECISE_EDIT_MODELS[0]).toMatchObject({ id: "blackforestlabs/flux-3.1/edit-image", regionFormat: "flux-3-boxes" });
+    expect(PRECISE_EDIT_MODELS[1]).toMatchObject({ id: "blackforestlabs/flux-3/edit-image", regionFormat: "flux-3-boxes" });
   });
 
   it("uses short labels, with no parentheses", () => {
