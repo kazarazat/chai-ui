@@ -1,5 +1,13 @@
 # @chai-ui/react
 
+## 1.8.3
+
+### Patch Changes
+
+- Updated dependencies [3b32129]
+  - @chai-ui/core@1.8.3
+  - @chai-ui/tokens@1.8.3
+
 ## 1.8.2
 
 ### Patch Changes
