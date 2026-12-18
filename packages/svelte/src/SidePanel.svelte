@@ -6,6 +6,7 @@
    * `SidePanel`, with `logo` and `footer` as snippets.
    */
   import { tick, type Snippet } from "svelte";
+  import type { ClassValue } from "svelte/elements";
   import {
     buildSidePanelPrompt,
     readPageContext,
@@ -70,6 +71,10 @@
     textModel?: string;
     /** Front-end analytics from the panel, its Composer and its answers, one `ChaiEvent` each. */
     onEvent?: (event: ChaiEvent) => void;
+    /** On the open panel, as React's `className`. */
+    class?: ClassValue;
+    /** On the open panel, as React's `style`. */
+    style?: string;
   }
 
   let {
@@ -94,6 +99,8 @@
     textEngine,
     textModel,
     onEvent,
+    class: className,
+    style,
   }: SidePanelProps = $props();
 
   let turnCounter = 0;
@@ -263,7 +270,8 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <aside
     bind:this={panel}
-    class={["chai-side-panel", `chai-side-panel--${side}`, `chai-side-panel--${mode}`, { "chai-side-panel--contained": contained }]}
+    class={["chai-side-panel", `chai-side-panel--${side}`, `chai-side-panel--${mode}`, { "chai-side-panel--contained": contained }, className]}
+    {style}
     aria-labelledby={headingId}
     data-chai-page-context="skip"
     {onkeydown}

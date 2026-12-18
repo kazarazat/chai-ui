@@ -5,6 +5,7 @@
    * hand. A `heading` gives it a visible label above a filled box (a world's
    * Environment and Character); without one it's the bar's plain prompt.
    */
+  import { tick } from "svelte";
   import { enhanceRevealDurationMs, MAX_ANIMATE_ENHANCE_LENGTH } from "@chai-ui/core";
   import Icon from "../Icon.svelte";
   import { OptimizeIcon, UndoIcon } from "../icons.js";
@@ -109,7 +110,15 @@
     onEnhance?.(value);
   }
 
-  const oninput = (e: Event) => onChange((e.target as HTMLTextAreaElement).value);
+  // Controlled, as in React: when the parent keeps or rewrites what was typed
+  // (a length limit, say), the field shows the parent's value. Svelte only
+  // writes `value` to the DOM when it changes, so a rejected edit would stay.
+  async function oninput(e: Event) {
+    const el = e.target as HTMLTextAreaElement;
+    onChange(el.value);
+    await tick();
+    if (el.value !== value) el.value = value;
+  }
 </script>
 
 {#snippet optimize()}
