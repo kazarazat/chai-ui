@@ -46,6 +46,7 @@ import VoiceWaveform from "./composer/VoiceWaveform.vue";
 import type { ComposerContextChip, ComposerMenuItem } from "./composer/types.js";
 import { ArrowForwardIcon, CloseSymbolIcon, ErrorIcon, ImageIcon, MusicNoteIcon, RetryIcon, StopIcon, VideocamIcon } from "./icons.js";
 import SearchMenu from "./primitives/SearchMenu.vue";
+import { handler, type Listener } from "./listener.js";
 
 const props = withDefaults(
   defineProps<{
@@ -56,54 +57,54 @@ const props = withDefaults(
     /** The prompt field's accessible name. Defaults to `placeholder`, which disappears once the person types. */
     promptLabel?: string;
     attachments?: ComposerAttachment[];
-    "onUpdate:attachments"?: (next: ComposerAttachment[]) => void;
+    "onUpdate:attachments"?: Listener<(next: ComposerAttachment[]) => void>;
     /** The use-case chip. Aspect ratio only renders for an image or video use case. */
     useCase?: ComposerUseCase | null;
-    onClearUseCase?: () => void;
+    onClearUseCase?: Listener<() => void>;
     /** What a submit means with no use case picked. Defaults to `TEXT_USE_CASE`. Never shown as a chip. */
     defaultUseCase?: ComposerUseCase;
     /** Image and Video from one prompt, with `useCases`, `modelsByKind` and `modelIds`: a Model menu each, and a model picked by hand in each (no auto-select). Other use cases run alone (`nextUseCases`). */
     multiSelectUseCases?: boolean;
     useCases?: ComposerUseCase[];
-    "onUpdate:useCases"?: (next: ComposerUseCase[]) => void;
+    "onUpdate:useCases"?: Listener<(next: ComposerUseCase[]) => void>;
     /** Models per use-case kind, for `multiSelectUseCases`. A kind left out gets Chai's suggested models. */
     modelsByKind?: Partial<Record<OutputKind, ModelOption[]>>;
     /** The end user can pick several models, each producing its own result, with `modelIds`. With `multiSelectUseCases`, several per use case. */
     multiSelectModels?: boolean;
     modelIds?: string[];
-    "onUpdate:modelIds"?: (ids: string[]) => void;
+    "onUpdate:modelIds"?: Listener<(ids: string[]) => void>;
     /** Models for the use case. Leave out for Chai's suggested Fal models; `[]` for no Model menu. */
     models?: ModelOption[];
     modelId?: string | null;
-    "onUpdate:modelId"?: (id: string | null) => void;
+    "onUpdate:modelId"?: Listener<(id: string | null) => void>;
     /** The model is chosen at submit: `useComposer` asks the reasoning model. Turning it on clears the pick. Ignored with `multiSelectUseCases`. */
     autoSelectModel?: boolean;
     /** An "Auto-select model" switch at the top of the Model menu, for the end user. */
     showAutoSelectToggle?: boolean;
-    "onUpdate:autoSelectModel"?: (value: boolean) => void;
+    "onUpdate:autoSelectModel"?: Listener<(value: boolean) => void>;
     /** Your own labels or a shorter list; ratios the models don't take are left out either way. */
     aspectRatios?: ParameterOption<string>[];
     aspectRatio?: string | null;
-    "onUpdate:aspectRatio"?: (value: string) => void;
+    "onUpdate:aspectRatio"?: Listener<(value: string) => void>;
     /** Shows the Enhance button; your handler runs the rewrite and updates the prompt. Gets the current text, which field, and the use case on screen (`mode`). */
-    onEnhance?: (value: string, field: ComposerPromptField, mode?: GenerationUseCase) => void;
+    onEnhance?: Listener<(value: string, field: ComposerPromptField, mode?: GenerationUseCase) => void>;
     /** True while your Enhance handler is running. */
     enhancing?: boolean;
     /** A world's character field (Create world), beside the environment (`v-model`). Shows with `v-model:character`. */
     character?: string;
-    "onUpdate:character"?: (value: string) => void;
+    "onUpdate:character"?: Listener<(value: string) => void>;
     /** A world's frame rate menu, from the selected models' `frameRates`. */
     frameRate?: number | null;
-    "onUpdate:frameRate"?: (value: number) => void;
+    "onUpdate:frameRate"?: Listener<(value: number) => void>;
     /** Create speech's Voice menu, from the one picked model's `voices` (`v-model:speech-voice`). Not `voiceInput`, which is dictation. */
     speechVoice?: string | null;
-    "onUpdate:speechVoice"?: (value: string) => void;
+    "onUpdate:speechVoice"?: Listener<(value: string) => void>;
     /** Create music's Genre menu, several at once, from the picked models' `genres` (`v-model:genres`). */
     genres?: string[];
-    "onUpdate:genres"?: (values: string[]) => void;
+    "onUpdate:genres"?: Listener<(values: string[]) => void>;
     /** Create code's Language menu (`v-model:code-language`): the picked language's `value`, or null for Auto (the prompt tells the model to use the language the request names, or the best fit). */
     codeLanguage?: string | null;
-    "onUpdate:codeLanguage"?: (value: string | null) => void;
+    "onUpdate:codeLanguage"?: Listener<(value: string | null) => void>;
     /** Create code's languages. Defaults to `DEFAULT_CODE_LANGUAGES`. */
     codeLanguages?: ParameterOption<string>[];
     /**
@@ -119,15 +120,15 @@ const props = withDefaults(
     submitDisabled?: boolean;
     /** True while a request is in flight: with `@abort`, submit becomes stop; without, it's disabled. */
     submitting?: boolean;
-    onAbort?: () => void;
-    onAttachMenuSelect?: (action: ComposerAttachMenuAction) => void;
+    onAbort?: Listener<() => void>;
+    onAttachMenuSelect?: Listener<(action: ComposerAttachMenuAction) => void>;
     /** Front-end analytics (`@event`): what the person does in the bar, one `ChaiEvent` each, for any analytics tool. No prompt text or file contents, only lengths and counts. */
-    onEvent?: (event: ChaiEvent) => void;
+    onEvent?: Listener<(event: ChaiEvent) => void>;
     /** Which + menu items to show. Each still shows only when it can work. */
     attachMenuActions?: ComposerAttachMenuAction[];
     /** An edit's regions (from `useComposer`'s `edit`), shown as colored chips while editing. */
     regions?: EditRegion[];
-    "onUpdate:regions"?: (next: EditRegion[]) => void;
+    "onUpdate:regions"?: Listener<(next: EditRegion[]) => void>;
     /**
      * The mic, left of submit: the transcript is added to the prompt, never
      * submitted. `{ model: "fal-ai/wizper" }` goes through your
@@ -197,8 +198,8 @@ watch(
   () => view.value.autoSelectModel,
   (on, was) => {
     if (!on || was) return;
-    if (view.value.multiModel) props["onUpdate:modelIds"]?.([]);
-    else props["onUpdate:modelId"]?.(null);
+    if (view.value.multiModel) handler(props["onUpdate:modelIds"])?.([]);
+    else handler(props["onUpdate:modelId"])?.(null);
   }
 );
 
@@ -208,14 +209,14 @@ watch(
 watch(
   () => view.value.useCaseKey,
   () => {
-    if (props.autoSelectModel && props.showAutoSelectToggle) props["onUpdate:autoSelectModel"]?.(false);
+    if (props.autoSelectModel && props.showAutoSelectToggle) handler(props["onUpdate:autoSelectModel"])?.(false);
   }
 );
 
 function pickModel(menu: ComposerView["modelMenus"][number], id: string) {
-  props.onEvent?.(composerEvents.modelPicked(menu.useCaseId, id));
-  if (view.value.multiModel) props["onUpdate:modelIds"]?.(menu.next(id));
-  else props["onUpdate:modelId"]?.(id);
+  handler(props.onEvent)?.(composerEvents.modelPicked(menu.useCaseId, id));
+  if (view.value.multiModel) handler(props["onUpdate:modelIds"])?.(menu.next(id));
+  else handler(props["onUpdate:modelId"])?.(id);
 }
 
 // Which field's Enhance is running: `enhancing` is one flag for the bar.
@@ -223,9 +224,9 @@ const enhancingField = ref<ComposerPromptField>("prompt");
 const enhanceField = (field: ComposerPromptField) =>
   props.onEnhance &&
   ((current: string) => {
-    props.onEvent?.(composerEvents.enhanceClicked(field, current.length));
+    handler(props.onEvent)?.(composerEvents.enhanceClicked(field, current.length));
     enhancingField.value = field;
-    props.onEnhance?.(current, field, view.value.enhanceMode);
+    handler(props.onEnhance)?.(current, field, view.value.enhanceMode);
   });
 
 // Voice input: a transcript is added to a prompt, never submitted. In a
@@ -234,7 +235,7 @@ const voiceField = ref<ComposerPromptField>("environment");
 const voice = createVoiceInput(
   () => props.voiceInput ?? { transcribe: async () => "" },
   (text) => {
-    const onCharacter = view.value.world && voiceField.value === "character" ? props["onUpdate:character"] : undefined;
+    const onCharacter = view.value.world && voiceField.value === "character" ? handler(props["onUpdate:character"]) : undefined;
     const current = onCharacter ? props.character : props.modelValue;
     const next = current.trim() ? `${current.trimEnd()} ${text}` : text;
     if (onCharacter) onCharacter(next);
@@ -249,55 +250,55 @@ onScopeDispose(() => {
 });
 
 async function onFiles(files: FileList | null) {
-  const onAttachments = props["onUpdate:attachments"];
+  const onAttachments = handler(props["onUpdate:attachments"]);
   if (!files || files.length === 0 || !onAttachments) return;
   // Counted now: the input is cleared for the next pick, which empties its live FileList.
   const picked = files.length;
   // Edit mode works on one image: a new one replaces it, and the edit starts over.
   const { attachments, unsupported } = await composerAttachmentsFromFiles(files, props.attachments, view.value.editing);
   unsupported.forEach((name) => emit("unsupportedFile", name));
-  props.onEvent?.(composerEvents.mediaAttached(picked - unsupported.length, unsupported.length));
+  handler(props.onEvent)?.(composerEvents.mediaAttached(picked - unsupported.length, unsupported.length));
   if (attachments) onAttachments(attachments);
 }
 
 function removeUseCase(useCase: ComposerUseCase) {
-  props.onEvent?.(composerEvents.useCaseRemoved(useCase));
-  if (props.multiSelectUseCases) props["onUpdate:useCases"]?.(props.useCases.filter((u) => u.kind !== useCase.kind));
-  else props.onClearUseCase?.();
+  handler(props.onEvent)?.(composerEvents.useCaseRemoved(useCase));
+  if (props.multiSelectUseCases) handler(props["onUpdate:useCases"])?.(props.useCases.filter((u) => u.kind !== useCase.kind));
+  else handler(props.onClearUseCase)?.();
 }
 
 function onSubmitClick() {
   if (view.value.showStop) {
-    props.onEvent?.(composerEvents.stopped());
-    props.onAbort?.();
+    handler(props.onEvent)?.(composerEvents.stopped());
+    handler(props.onAbort)?.();
   } else if (!view.value.isSubmitDisabled && !props.submitting) {
     const payload = view.value.payload();
-    props.onEvent?.(composerEvents.submitted(payload, Boolean(props.submitError)));
+    handler(props.onEvent)?.(composerEvents.submitted(payload, Boolean(props.submitError)));
     emit("submit", payload);
   }
 }
 
 function onMenuSelect(action: ComposerAttachMenuAction) {
-  if (action !== "add-media") props.onEvent?.(composerEvents.useCasePicked(action));
-  props.onAttachMenuSelect?.(action);
+  if (action !== "add-media") handler(props.onEvent)?.(composerEvents.useCasePicked(action));
+  handler(props.onAttachMenuSelect)?.(action);
 }
 
 function toggleAutoSelect(on: boolean) {
-  props.onEvent?.(composerEvents.autoSelectToggled(on));
-  props["onUpdate:autoSelectModel"]?.(on);
+  handler(props.onEvent)?.(composerEvents.autoSelectToggled(on));
+  handler(props["onUpdate:autoSelectModel"])?.(on);
 }
 
 function revertField(field: ComposerPromptField) {
-  props.onEvent?.(composerEvents.enhanceReverted(field));
+  handler(props.onEvent)?.(composerEvents.enhanceReverted(field));
 }
 
 function onVoiceStart() {
-  props.onEvent?.(composerEvents.voiceStarted());
+  handler(props.onEvent)?.(composerEvents.voiceStarted());
 }
 
 /** An option menu's pick, reported, then passed to its handler. */
 function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | "code_language", id: string, apply: () => unknown) {
-  props.onEvent?.(composerEvents.optionPicked(option, id));
+  handler(props.onEvent)?.(composerEvents.optionPicked(option, id));
   apply();
 }
 </script>
@@ -313,7 +314,7 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | 
           type="button"
           class="chai-composer__thumb-remove"
           aria-label="Remove attachment"
-          @click="props['onUpdate:attachments']?.(attachments.filter((x) => x.id !== a.id))"
+          @click="handler(props['onUpdate:attachments'])?.(attachments.filter((x) => x.id !== a.id))"
         >
           <CloseSymbolIcon />
         </button>
@@ -327,7 +328,7 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | 
           :region-number="r.number"
           :removable="Boolean(props['onUpdate:regions'])"
           :disabled="disabled"
-          @remove="props['onUpdate:regions']?.(regions.filter((x) => x.id !== r.id))"
+          @remove="handler(props['onUpdate:regions'])?.(regions.filter((x) => x.id !== r.id))"
         />
       </li>
     </ul>
@@ -358,7 +359,7 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | 
         :on-revert="() => revertField('character')"
         :enhancing="Boolean(enhancing) && enhancingField === 'character'"
         :disabled="disabled"
-        @change="props['onUpdate:character']?.($event)"
+        @change="handler(props['onUpdate:character'])?.($event)"
       />
     </div>
     <PromptField
@@ -442,7 +443,7 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | 
           :searchable="false"
           trigger-variant="text"
           :disabled="disabled"
-          @select="pickOption('aspect_ratio', $event.id, () => props['onUpdate:aspectRatio']?.($event.id))"
+          @select="pickOption('aspect_ratio', $event.id, () => handler(props['onUpdate:aspectRatio'])?.($event.id))"
         />
 
         <SearchMenu
@@ -455,7 +456,7 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | 
           :searchable="view.voiceOptions.length > view.searchableAt"
           trigger-variant="text"
           :disabled="disabled"
-          @select="pickOption('voice', $event.id, () => props['onUpdate:speechVoice']?.($event.id))"
+          @select="pickOption('voice', $event.id, () => handler(props['onUpdate:speechVoice'])?.($event.id))"
         />
 
         <SearchMenu
@@ -469,7 +470,7 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | 
           :searchable="view.genreOptions.length > view.searchableAt"
           trigger-variant="text"
           :disabled="disabled"
-          @select="pickOption('genre', $event.id, () => props['onUpdate:genres']?.(view.toggledGenres($event.id)))"
+          @select="pickOption('genre', $event.id, () => handler(props['onUpdate:genres'])?.(view.toggledGenres($event.id)))"
         />
 
         <SearchMenu
@@ -482,7 +483,7 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | 
           :searchable="view.codeLanguageOptions.length > view.searchableAt"
           trigger-variant="text"
           :disabled="disabled"
-          @select="pickOption('code_language', $event.id || 'auto', () => props['onUpdate:codeLanguage']?.(view.nextCodeLanguage($event.id)))"
+          @select="pickOption('code_language', $event.id || 'auto', () => handler(props['onUpdate:codeLanguage'])?.(view.nextCodeLanguage($event.id)))"
         />
 
         <SearchMenu
@@ -495,7 +496,7 @@ function pickOption(option: "aspect_ratio" | "voice" | "genre" | "frame_rate" | 
           :searchable="false"
           trigger-variant="text"
           :disabled="disabled"
-          @select="pickOption('frame_rate', $event.id, () => props['onUpdate:frameRate']?.(Number($event.id)))"
+          @select="pickOption('frame_rate', $event.id, () => handler(props['onUpdate:frameRate'])?.(Number($event.id)))"
         />
       </div>
 

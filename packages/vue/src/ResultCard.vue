@@ -31,6 +31,7 @@ import MoreMenu from "./result-card/MoreMenu.vue";
 import ResultMedia from "./result-card/ResultMedia.vue";
 import VideoPlayer from "./result-card/VideoPlayer.vue";
 import type { ResultCardMoreAction, ResultCardVote } from "./result-card/types.js";
+import { handler, type Listener } from "./listener.js";
 
 const props = defineProps<{
   /** The results from one prompt: `results[0]` if there's only one, paged internally if more. */
@@ -51,7 +52,7 @@ const props = defineProps<{
   moreActions?: ResultCardMoreAction[];
   disabled?: boolean;
   /** Front-end analytics (`@event`): a result appearing, result actions, paging and opening the details side, one `ChaiEvent` each. */
-  onEvent?: (event: ChaiEvent) => void;
+  onEvent?: Listener<(event: ChaiEvent) => void>;
 }>();
 const emit = defineEmits<{
   /** `"like"`, `"dislike"`, `"download"`, `"share"`, `"copy-prompt"`, `"retry"`, or a `moreActions` id. */
@@ -106,19 +107,19 @@ const { slide, endSlide } = usePageSlide(() => ({
 
 /** A result action: reported, then emitted with the result it's for. */
 function report(action: string, r: Result) {
-  props.onEvent?.(resultCardEvents.action(action));
+  handler(props.onEvent)?.(resultCardEvents.action(action));
   emit("action", action, r);
 }
 const act = (action: string) => report(action, result.value!);
 
 /** Paging to another result, reported. */
 function goTo(next: number) {
-  if (next !== index.value) props.onEvent?.(resultCardEvents.paged(next, props.results.length));
+  if (next !== index.value) handler(props.onEvent)?.(resultCardEvents.paged(next, props.results.length));
   activeIndex.value = next;
 }
 
 function openInfo() {
-  props.onEvent?.(resultCardEvents.infoOpened());
+  handler(props.onEvent)?.(resultCardEvents.infoOpened());
   flipped.value = true;
 }
 
@@ -130,7 +131,7 @@ watch(
     for (const r of results) {
       if ((r.status === "done" || r.status === "error") && !shownIds.has(r.id)) {
         shownIds.add(r.id);
-        props.onEvent?.(resultCardEvents.shown(r.status, r.output?.kind, results.length));
+        handler(props.onEvent)?.(resultCardEvents.shown(r.status, r.output?.kind, results.length));
       }
     }
   },
