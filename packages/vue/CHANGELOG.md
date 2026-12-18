@@ -1,5 +1,15 @@
 # @chai-ui/vue
 
+## 1.8.3
+
+### Patch Changes
+
+- 86020d0: Vue: two handlers for one event no longer break the control. A parent that wrote `v-model:attachments` together with `@update:attachments` (or `v-model:open` with `@update:open` on `SidePanel`), or a wrapper that forwarded `$attrs` and added its own listener such as `@enhance`, made Vue pass the listeners as an array. The component then threw "is not a function", and neither handler ran. Every listener Chai reads as a prop (the `update:*` events, `enhance`, `abort`, `clear-use-case`, `attach-menu-select`, `answer`, `event`) now runs each handler given, without a prop-type warning.
+- f049dc6: The prompt and the world's Character field now show the parent's value when the parent keeps less than was typed (a length limit, say). Before, the field kept showing the extra text.
+- Updated dependencies [3b32129]
+  - @chai-ui/core@1.8.3
+  - @chai-ui/tokens@1.8.3
+
 ## 1.8.2
 
 ### Patch Changes
