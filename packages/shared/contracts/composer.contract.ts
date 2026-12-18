@@ -897,10 +897,11 @@ export function composerContract(render: Render<ComposerProps>) {
     it("hides the Model and Aspect ratio menus with nowhere for a pick to go, and still runs the first suggested model", async () => {
       const onSubmit = vi.fn();
       const screen = render({ value: "a mug", onChange: () => {}, useCase: IMAGE, onSubmit });
-      await expect.element(screen.getByText("Nano Banana Pro")).not.toBeInTheDocument();
+      await expect.element(screen.getByText("Select model")).not.toBeInTheDocument();
+      await expect.element(screen.getByText(suggestedModels("text-to-image")[0]!.label)).not.toBeInTheDocument();
       await expect.element(screen.getByText("Aspect ratio")).not.toBeInTheDocument();
       await screen.getByRole("button", { name: "Submit" }).click();
-      expect(onSubmit.mock.calls[0]![0]).toMatchObject({ modelId: "google/nano-banana-3" });
+      expect(onSubmit.mock.calls[0]![0]).toMatchObject({ modelId: suggestedModels("text-to-image")[0]!.id });
     });
 
     it("shows a pick that isn't in the current list as unpicked, and won't submit it", async () => {

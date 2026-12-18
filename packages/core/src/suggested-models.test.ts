@@ -30,8 +30,29 @@ describe("suggested models", () => {
 
   it("points every withImages at a known model that takes images", () => {
     const withImages = [...SUGGESTED_FAL_MODELS.values()].filter((m) => m.withImages);
-    expect(withImages.length).toBe(9);
+    expect(withImages.length).toBe(14);
     for (const m of withImages) expect(SUGGESTED_FAL_MODELS.get(m.withImages!)?.falInput?.image).toBeDefined();
+  });
+
+  it.each([
+    ["fal-ai/nano-banana-pro", "fal-ai/nano-banana-pro/edit", { aspect_ratio: "4:3", image_urls: [image.src] }],
+    ["fal-ai/nano-banana-2", "fal-ai/nano-banana-2/edit", { aspect_ratio: "4:3", image_urls: [image.src] }],
+    ["blackforestlabs/flux-3/text-to-image", "blackforestlabs/flux-3/edit-image", { aspect_ratio: "4:3", image_urls: [image.src] }],
+    ["openai/gpt-image-2", "openai/gpt-image-2/edit", { image_size: "landscape_4_3", image_urls: [image.src] }],
+    ["fal-ai/kling-video/v3/pro/text-to-video", "fal-ai/kling-video/v3/pro/image-to-video", { start_image_url: image.src }],
+  ])("keeps %s beside its newer version, with its inputs in the right fields", (id, withImages, fields) => {
+    expect(SUGGESTED_FAL_MODELS.get(id)?.withImages).toBe(withImages);
+    const ratio = SUGGESTED_FAL_MODELS.get(withImages)?.aspectRatios ? "4:3" : undefined;
+    expect(buildFalRequestBody({ prompt: "p", attachments: [image], model: withImages, aspectRatio: ratio })).toEqual({ prompt: "p", ...fields });
+  });
+
+  it("adds newer versions after the models already listed, so each list's first model stays", () => {
+    expect((["text-to-image", "text-to-video", "image-to-video", "image-edit"] as const).map((u) => suggestedModels(u)[0]!.id)).toEqual([
+      "fal-ai/nano-banana-pro",
+      "minimax/h3-max/text-to-video",
+      "fal-ai/kling-video/v3/pro/image-to-video",
+      "blackforestlabs/flux-3/edit-image",
+    ]);
   });
 
   it("gives edit models aspect ratios, and image-to-video only Veo's crops", () => {
