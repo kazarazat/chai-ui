@@ -19,8 +19,18 @@ describe("merged listeners", () => {
     const log: string[] = [];
     const screen = render(MergedListeners, { props: { variant: "attachments", log } });
     await screen.getByRole("button", { name: "Remove attachment" }).click();
-    await expect.element(screen.getByTestId("state")).toHaveTextContent("0|true");
+    await expect.element(screen.getByTestId("state")).toHaveTextContent("0|true|false");
     expect(log).toEqual(["attachments:0"]);
+    expect(warnings.filter((w) => w.includes("Invalid prop"))).toEqual([]);
+  });
+
+  it("v-model:auto-select-model with @update:auto-select-model runs both from the menu's switch", async () => {
+    const log: string[] = [];
+    const screen = render(MergedListeners, { props: { variant: "autoSelect", log } });
+    await screen.getByRole("button", { name: "Select model" }).click();
+    await screen.getByRole("switch", { name: "Auto-select model" }).click();
+    await expect.element(screen.getByTestId("state")).toHaveTextContent("1|true|true");
+    expect(log).toContain("autoSelect:true");
     expect(warnings.filter((w) => w.includes("Invalid prop"))).toEqual([]);
   });
 
@@ -28,7 +38,7 @@ describe("merged listeners", () => {
     const log: string[] = [];
     const screen = render(MergedListeners, { props: { variant: "open", log } });
     await screen.getByRole("button", { name: "Close" }).click();
-    await expect.element(screen.getByTestId("state")).toHaveTextContent("1|false");
+    await expect.element(screen.getByTestId("state")).toHaveTextContent("1|false|false");
     expect(log).toEqual(["open:false"]);
     expect(warnings.filter((w) => w.includes("Invalid prop"))).toEqual([]);
   });
