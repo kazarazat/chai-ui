@@ -628,6 +628,43 @@ export function composerContract(render: Render<ComposerProps>) {
       await expect.element(screen.getByRole("menu")).not.toBeInTheDocument();
     });
 
+    it("works by keyboard: focus moves in, arrow keys move, and Escape or a pick returns it", async () => {
+      const onAttachMenuSelect = vi.fn();
+      const screen = harness({ onAttachMenuSelect, onAttachmentsChange: () => {} });
+      const item = (name: string) => screen.getByRole("menuitem", { name });
+      const trigger = () => screen.getByRole("button", { name: "Add media" });
+      (trigger().element() as HTMLElement).focus();
+      await userEvent.keyboard("{ArrowDown}");
+      await expect.element(item("Add media")).toHaveFocus();
+      await userEvent.keyboard("{ArrowDown}");
+      await expect.element(item("Create image")).toHaveFocus();
+      await userEvent.keyboard("{Escape}");
+      await expect.element(screen.getByRole("menu")).not.toBeInTheDocument();
+      await expect.element(trigger()).toHaveFocus();
+
+      await userEvent.keyboard("{Enter}");
+      await expect.element(item("Add media")).toHaveFocus();
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+      expect(onAttachMenuSelect).toHaveBeenCalledWith("create-video");
+      await expect.element(trigger()).toHaveFocus();
+
+      // Tab leaves the menu and closes it.
+      await userEvent.keyboard("{Enter}");
+      await expect.element(item("Add media")).toHaveFocus();
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+      await expect.element(screen.getByRole("menu")).not.toBeInTheDocument();
+      await expect.element(screen.getByRole("textbox")).toHaveFocus();
+    });
+
+    it("returns focus to the + button after picking one of your own items", async () => {
+      const onSelect = vi.fn();
+      const screen = harness({ extraMenuItems: [{ id: "mine", label: "My item", onSelect }] });
+      await screen.getByRole("button", { name: "Add" }).click();
+      await userEvent.keyboard("{Enter}");
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      await expect.element(screen.getByRole("button", { name: "Add" })).toHaveFocus();
+    });
+
     it("closes on Escape and on a click outside", async () => {
       // No text of its own: the screen's queries find the page partly by its text.
       const outside = document.body.appendChild(Object.assign(document.createElement("button"), { ariaLabel: "Outside" }));

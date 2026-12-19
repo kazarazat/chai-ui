@@ -5,7 +5,8 @@ import { MdOutlinedTextField } from "@material/web/textfield/outlined-text-field
 import { MdCheckbox } from "@material/web/checkbox/checkbox.js";
 import { Toggle } from "./Toggle.js";
 import { CheckIcon } from "../icons.js";
-import { menuOpensAbove, type MenuPlacement } from "@chai-ui/core";
+import { focusMenuTrigger, menuOpensAbove, type MenuPlacement } from "@chai-ui/core";
+import { useDismiss } from "../useDismiss.js";
 
 const MdOutlinedTextFieldElement = createComponent({
   react: React,
@@ -143,21 +144,7 @@ export function SearchMenu<T extends SearchMenuOption>({
     setAbove(menuOpensAbove(placement, trigger, panel.offsetHeight, document.documentElement.clientHeight));
   }, [open, placement]);
 
-  useEffect(() => {
-    if (!open) return;
-    function handlePointerDown(e: PointerEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) close();
-    }
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") close();
-    }
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open, close]);
+  useDismiss(rootRef, open, close);
 
   const groups = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -241,7 +228,11 @@ export function SearchMenu<T extends SearchMenuOption>({
                   slot="trailing-icon"
                   className="chai-search-menu__clear"
                   aria-label="Clear search"
-                  onClick={() => setSearch("")}
+                  onClick={(e) => {
+                    setSearch("");
+                    // The button goes away with the text: keep focus in the field.
+                    e.currentTarget.closest<HTMLElement>("md-outlined-text-field")?.focus();
+                  }}
                 >
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
@@ -268,6 +259,7 @@ export function SearchMenu<T extends SearchMenuOption>({
                           !multiple && isSelected(o.id) ? " chai-search-menu__option--selected" : ""
                         }`}
                         onClick={() => {
+                          if (!multiple) focusMenuTrigger(rootRef.current);
                           onSelect(o);
                           if (!multiple) close();
                         }}

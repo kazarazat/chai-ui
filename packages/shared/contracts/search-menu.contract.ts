@@ -7,6 +7,7 @@ export interface SearchMenuProps {
   sections?: { label: string; options: { id: string; label: string }[] }[];
   toggleHeader?: { label: string; value: boolean; onChange: (next: boolean) => void };
   multiple?: boolean;
+  searchable?: boolean;
   value: string | string[] | null;
   triggerLabel: string;
   menuLabel: string;
@@ -33,6 +34,47 @@ export function searchMenuContract(render: Render<SearchMenuProps>) {
       await expect.element(screen.getByPlaceholder("Search").last()).toHaveValue("");
       await screen.getByText("Apple").click();
       expect(onSelect).toHaveBeenCalledWith(options[0]);
+    });
+
+    it("moves focus to the search field, and back to the trigger on Escape, a pick or a clear", async () => {
+      const onSelect = vi.fn();
+      const screen = render({ options, value: null, triggerLabel: "Pick fruit", menuLabel: "Fruit", onSelect });
+      const trigger = screen.getByRole("button", { name: "Pick fruit" });
+      const inSearch = () => expect.poll(() => document.activeElement?.localName).toBe("md-outlined-text-field");
+      (trigger.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      await inSearch();
+      await userEvent.keyboard("ban");
+      await expect.element(screen.getByText("Apple")).not.toBeInTheDocument();
+      await userEvent.keyboard("{Tab}{Enter}");
+      await expect.element(screen.getByText("Apple")).toBeVisible();
+      await inSearch();
+      await userEvent.keyboard("{Escape}");
+      await expect.element(screen.getByRole("group", { name: "Fruit" })).not.toBeInTheDocument();
+      await expect.element(trigger).toHaveFocus();
+
+      await userEvent.keyboard("{Enter}");
+      await inSearch();
+      await userEvent.keyboard("{Tab}{Enter}");
+      expect(onSelect).toHaveBeenCalledWith(options[0]);
+      await expect.element(trigger).toHaveFocus();
+    });
+
+    it("keeps focus on the option with multiple, and closes when focus leaves", async () => {
+      const outside = document.body.appendChild(Object.assign(document.createElement("button"), { ariaLabel: "Outside" }));
+      try {
+        const screen = render({ options, value: ["b"], multiple: true, searchable: false, triggerLabel: "Pick fruit", menuLabel: "Fruit", onSelect: () => {} });
+        await screen.getByRole("button", { name: "Pick fruit" }).click();
+        // With no search field or switch, focus starts on the picked option.
+        await expect.element(screen.getByRole("button", { name: "Banana" })).toHaveFocus();
+        await userEvent.keyboard("{Enter}");
+        await expect.element(screen.getByRole("button", { name: "Banana" })).toHaveFocus();
+        outside.focus();
+        await expect.element(screen.getByRole("group", { name: "Fruit" })).not.toBeInTheDocument();
+        expect(document.activeElement).toBe(outside);
+      } finally {
+        outside.remove();
+      }
     });
 
     it("says when nothing matches, and closes from its trigger", async () => {

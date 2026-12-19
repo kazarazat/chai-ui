@@ -8,7 +8,7 @@
   import "@material/web/checkbox/checkbox.js";
   import "@material/web/textfield/outlined-text-field.js";
   import { tick } from "svelte";
-  import { menuOpensAbove, type MenuPlacement } from "@chai-ui/core";
+  import { focusMenuTrigger, menuOpensAbove, type MenuPlacement } from "@chai-ui/core";
   import { useDismiss } from "../dismiss.svelte.js";
   import Icon from "../Icon.svelte";
   import { CheckIcon } from "../icons.js";
@@ -100,7 +100,14 @@
   const hasAnyOption = $derived(groups.some((g) => g.options.length > 0));
   const isSelected = (id: string) => (Array.isArray(value) ? value.includes(id) : id === value);
 
+  // The clear button goes away with the text: keep focus in the field.
+  function clearSearch(e: Event) {
+    search = "";
+    (e.currentTarget as HTMLElement).closest<HTMLElement>("md-outlined-text-field")?.focus();
+  }
+
   function pick(option: T) {
+    if (!multiple) focusMenuTrigger(root);
     onSelect(option);
     if (!multiple) close();
   }
@@ -158,7 +165,7 @@
             </svg>
           </span>
           {#if search}
-            <button type="button" slot="trailing-icon" class="chai-search-menu__clear" aria-label="Clear search" onclick={() => (search = "")}>
+            <button type="button" slot="trailing-icon" class="chai-search-menu__clear" aria-label="Clear search" onclick={clearSearch}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" />
                 <path d="m9 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
