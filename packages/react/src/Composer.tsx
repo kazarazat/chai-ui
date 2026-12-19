@@ -15,6 +15,7 @@ import {
   MAX_ANIMATE_ENHANCE_LENGTH,
   regionColor,
   TEXT_USE_CASE,
+  focusMenuTrigger,
   menuOpensAbove,
   type ChaiEvent,
   type ComposerAttachMenuAction,
@@ -23,6 +24,7 @@ import {
   type VoiceInputConfig,
 } from "@chai-ui/core";
 import { useLatest } from "./use-latest.js";
+import { useDismiss } from "./useDismiss.js";
 import type { EditRegion, GenerationUseCase, ModelOption, ParameterOption, MediaKind, OutputKind } from "@chai-ui/core";
 import { SearchMenu } from "./primitives/SearchMenu.js";
 import type { ComposerAttachment, ComposerSubmitPayload, ComposerUseCase } from "@chai-ui/core";
@@ -1117,24 +1119,11 @@ function ComposerAttachMenu({
   }, [open, placement]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    function handlePointerDown(e: PointerEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    }
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
+  useDismiss(rootRef, open, () => setOpen(false));
 
   function handleItemClick(action: ComposerAttachMenuAction) {
     setOpen(false);
+    focusMenuTrigger(rootRef.current);
     if (action === "add-media") inputRef.current?.click();
     onSelect?.(action);
   }
@@ -1145,6 +1134,11 @@ function ComposerAttachMenu({
         type="button"
         className={`chai-composer__attach-toggle${open ? " chai-composer__attach-toggle--open" : ""}`}
         onClick={() => setOpen((v) => !v)}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowDown" || open) return;
+          e.preventDefault();
+          setOpen(true);
+        }}
         disabled={disabled}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -1154,15 +1148,17 @@ function ComposerAttachMenu({
       </button>
 
       {open && (
-        <ul ref={menuRef} className={`chai-composer__attach-menu${above ? " chai-composer__attach-menu--above" : ""}`} role="menu">
+        <ul ref={menuRef} className={`chai-composer__attach-menu${above ? " chai-composer__attach-menu--above" : ""}`} role="menu" aria-label={extraItems.length > 0 ? "Add" : "Add media"}>
           {extraItems.map((item, i) => (
             <li key={`extra-${item.id}`} role="none">
               <button
                 type="button"
                 role="menuitem"
+                tabIndex={-1}
                 className="chai-composer__attach-menu-item"
                 onClick={() => {
                   setOpen(false);
+                  focusMenuTrigger(rootRef.current);
                   item.onSelect();
                 }}
               >
@@ -1177,6 +1173,7 @@ function ComposerAttachMenu({
               <button
                 type="button"
                 role="menuitem"
+                tabIndex={-1}
                 className="chai-composer__attach-menu-item"
                 onClick={() => handleItemClick(item.action)}
               >

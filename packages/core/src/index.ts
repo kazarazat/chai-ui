@@ -18,6 +18,7 @@ export * from "./composer-view.js";
 export * from "./edit-card.js";
 export * from "./voice-input.js";
 export * from "./menu-placement.js";
+export * from "./menu-focus.js";
 export * from "./image-fit.js";
 export * from "./evaluation-judge.js";
 export * from "./analytics-events.js";

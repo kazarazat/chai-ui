@@ -1,7 +1,7 @@
 <script lang="ts">
   /** The "+" / "×" attach control: a positioned popover of the use-case actions, and the hidden file picker behind "Add media". */
   import { tick } from "svelte";
-  import { menuOpensAbove, type ComposerAttachMenuAction, type composerAttachMenuItems, type MenuPlacement } from "@chai-ui/core";
+  import { focusMenuTrigger, menuOpensAbove, type ComposerAttachMenuAction, type composerAttachMenuItems, type MenuPlacement } from "@chai-ui/core";
   import { useDismiss } from "../dismiss.svelte.js";
   import type { ComposerMenuItem } from "./types.js";
   import Icon from "../Icon.svelte";
@@ -70,12 +70,14 @@
 
   function pick(action: ComposerAttachMenuAction) {
     open = false;
+    focusMenuTrigger(root);
     if (action === "add-media") input?.click();
     onSelect(action);
   }
 
   function pickExtra(item: ComposerMenuItem) {
     open = false;
+    focusMenuTrigger(root);
     item.onSelect();
   }
 
@@ -95,14 +97,19 @@
     aria-haspopup="menu"
     aria-label={open ? "Close attach menu" : extraItems.length > 0 ? "Add" : "Add media"}
     onclick={toggle}
+    onkeydown={(e) => {
+      if (e.key !== "ArrowDown" || open) return;
+      e.preventDefault();
+      void toggle();
+    }}
   >
     <Icon icon={open ? CloseSymbolIcon : PlusIcon} />
   </button>
   {#if open}
-    <ul bind:this={menu} class={["chai-composer__attach-menu", { "chai-composer__attach-menu--above": above }]} role="menu">
+    <ul bind:this={menu} class={["chai-composer__attach-menu", { "chai-composer__attach-menu--above": above }]} role="menu" aria-label={extraItems.length > 0 ? "Add" : "Add media"}>
       {#each extraItems as item, i (item.id)}
         <li role="none">
-          <button type="button" role="menuitem" class="chai-composer__attach-menu-item" onclick={() => pickExtra(item)}>
+          <button type="button" role="menuitem" tabindex="-1" class="chai-composer__attach-menu-item" onclick={() => pickExtra(item)}>
             <span class="chai-composer__attach-menu-icon">{@render item.icon?.()}</span>{item.label}
           </button>
           {#if i === extraItems.length - 1 && items.length > 0}<hr class="chai-composer__attach-menu-divider" />{/if}
@@ -110,7 +117,7 @@
       {/each}
       {#each items as item, i (item.action)}
         <li role="none">
-          <button type="button" role="menuitem" class="chai-composer__attach-menu-item" onclick={() => pick(item.action)}>
+          <button type="button" role="menuitem" tabindex="-1" class="chai-composer__attach-menu-item" onclick={() => pick(item.action)}>
             <span class="chai-composer__attach-menu-icon"><Icon icon={ICONS[item.action]} /></span>{item.label}
           </button>
           {#if item.divider && i < items.length - 1}<hr class="chai-composer__attach-menu-divider" />{/if}

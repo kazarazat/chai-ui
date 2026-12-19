@@ -6,6 +6,7 @@
     variant,
     label,
     active,
+    menuOpen,
     disabled = false,
     onclick,
     children,
@@ -13,6 +14,8 @@
     variant: "top" | "pill" | "round";
     label: string;
     active?: boolean;
+    /** Set on a button that opens a menu: whether it's open. */
+    menuOpen?: boolean;
     disabled?: boolean;
     onclick: () => void;
     children: Snippet;
@@ -22,12 +25,19 @@
 
 <button
   type="button"
-  class={[CLASS[variant], { "chai-card-pill-btn--active": active }]}
+  class={[CLASS[variant], { "chai-card-pill-btn--active": active || menuOpen }]}
   aria-label={label}
   aria-pressed={active}
+  aria-haspopup={menuOpen === undefined ? undefined : "menu"}
+  aria-expanded={menuOpen}
   title={label}
   {disabled}
   {onclick}
+  onkeydown={(e) => {
+    if (menuOpen !== false || e.key !== "ArrowDown") return;
+    e.preventDefault();
+    onclick();
+  }}
 >
   {@render children()}
 </button>

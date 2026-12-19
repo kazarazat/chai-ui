@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** The "+" / "×" attach control: a positioned popover of the use-case actions, and the hidden file picker behind "Add media". */
 import { nextTick, ref, watch, type Component } from "vue";
-import { menuOpensAbove, type ComposerAttachMenuAction, type composerAttachMenuItems, type MenuPlacement } from "@chai-ui/core";
+import { focusMenuTrigger, menuOpensAbove, type ComposerAttachMenuAction, type composerAttachMenuItems, type MenuPlacement } from "@chai-ui/core";
 import { useDismiss } from "../dismiss.js";
 import type { ComposerMenuItem } from "./types.js";
 import { AttachFileIcon, CloseSymbolIcon, CodeIcon, ContentCutIcon, ImageIcon, MusicNoteIcon, PlusIcon, GlobeIcon, VideocamIcon, VolumeUpIcon } from "../icons.js";
@@ -43,12 +43,14 @@ watch(open, async (isOpen) => {
 
 function pick(action: ComposerAttachMenuAction) {
   open.value = false;
+  focusMenuTrigger(root.value);
   if (action === "add-media") input.value?.click();
   emit("select", action);
 }
 
 function pickExtra(item: ComposerMenuItem) {
   open.value = false;
+  focusMenuTrigger(root.value);
   item.onSelect();
 }
 
@@ -69,18 +71,19 @@ function onFileChange(e: Event) {
       aria-haspopup="menu"
       :aria-label="open ? 'Close attach menu' : extraItems?.length ? 'Add' : 'Add media'"
       @click="open = !open"
+      @keydown.down.prevent="open = true"
     >
       <CloseSymbolIcon v-if="open" /><PlusIcon v-else />
     </button>
-    <ul v-if="open" ref="menu" :class="['chai-composer__attach-menu', { 'chai-composer__attach-menu--above': above }]" role="menu">
+    <ul v-if="open" ref="menu" :class="['chai-composer__attach-menu', { 'chai-composer__attach-menu--above': above }]" role="menu" :aria-label="extraItems?.length ? 'Add' : 'Add media'">
       <li v-for="(item, i) in extraItems ?? []" :key="`extra-${item.id}`" role="none">
-        <button type="button" role="menuitem" class="chai-composer__attach-menu-item" @click="pickExtra(item)">
+        <button type="button" role="menuitem" tabindex="-1" class="chai-composer__attach-menu-item" @click="pickExtra(item)">
           <span class="chai-composer__attach-menu-icon"><component :is="item.icon" v-if="item.icon" /></span>{{ item.label }}
         </button>
         <hr v-if="i === extraItems!.length - 1 && items.length > 0" class="chai-composer__attach-menu-divider" role="separator" />
       </li>
       <li v-for="(item, i) in items" :key="item.action" role="none">
-        <button type="button" role="menuitem" class="chai-composer__attach-menu-item" @click="pick(item.action)">
+        <button type="button" role="menuitem" tabindex="-1" class="chai-composer__attach-menu-item" @click="pick(item.action)">
           <span class="chai-composer__attach-menu-icon"><component :is="ICONS[item.action]" /></span>{{ item.label }}
         </button>
         <hr v-if="item.divider && i < items.length - 1" class="chai-composer__attach-menu-divider" role="separator" />

@@ -277,6 +277,35 @@ export function resultCardContract(render: Render<ResultCardProps>) {
       }
     });
 
+    it("works the ⋯ menu by keyboard, and names its button a menu button", async () => {
+      const onAction = vi.fn();
+      const moreActions = [{ id: "flag", label: "Flag content" }, { id: "remix", label: "Remix" }, { id: "file", label: "File a report" }];
+      const screen = render({ results: [result("r1")], prompt: "x", onAction, moreActions });
+      const more = screen.getByRole("button", { name: "More" });
+      const item = (name: string) => screen.getByRole("menuitem", { name });
+      await expect.element(more).toHaveAttribute("aria-haspopup", "menu");
+      await expect.element(more).toHaveAttribute("aria-expanded", "false");
+      await expect.element(more).not.toHaveAttribute("aria-pressed");
+
+      (more.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(item("Flag content")).toHaveFocus();
+      await expect.element(more).toHaveAttribute("aria-expanded", "true");
+      await userEvent.keyboard("{ArrowUp}");
+      await expect.element(item("File a report")).toHaveFocus();
+      await userEvent.keyboard("r");
+      await expect.element(item("Remix")).toHaveFocus();
+      await userEvent.keyboard("{Escape}");
+      await expect.element(screen.getByRole("menu")).not.toBeInTheDocument();
+      await expect.element(more).toHaveFocus();
+
+      await userEvent.keyboard("{ArrowDown}");
+      await expect.element(item("Flag content")).toHaveFocus();
+      await userEvent.keyboard("{End}{Enter}");
+      expect(onAction).toHaveBeenCalledWith("file", expect.objectContaining({ id: "r1" }));
+      await expect.element(more).toHaveFocus();
+    });
+
     it("opens the ⋯ menu, sends a pick, and closes on Escape or a click outside", async () => {
       const onAction = vi.fn();
       // No text of its own: the screen's queries find the page partly by its text.

@@ -17,7 +17,9 @@ import {
   type ModelOption,
   type Result,
   type ReplySegment,
+  focusMenuTrigger,
 } from "@chai-ui/core";
+import { useDismiss } from "./useDismiss.js";
 import { Pagination } from "./primitives/Pagination.js";
 import { CheckIcon, CheckSymbolIcon, DataObjectIcon, DownloadIcon, ExpandIcon, ShareIcon, ThumbUpIcon, ThumbDownIcon, RefreshIcon, CopyIcon } from "./icons.js";
 import { PageSlide, usePageSlide } from "./page-slide.js";
@@ -813,6 +815,7 @@ function ResultIconButton({
   variant,
   label,
   active,
+  menuOpen,
   disabled,
   onClick,
 }: {
@@ -821,18 +824,27 @@ function ResultIconButton({
   variant: "top" | "pill" | "round";
   label: string;
   active?: boolean;
+  /** Set on a button that opens a menu: whether it's open. */
+  menuOpen?: boolean;
   disabled?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
-      className={`${ICON_BUTTON_CLASS[variant]}${active ? " chai-card-pill-btn--active" : ""}`}
+      className={`${ICON_BUTTON_CLASS[variant]}${active || menuOpen ? " chai-card-pill-btn--active" : ""}`}
       aria-label={label}
       aria-pressed={active}
+      aria-haspopup={menuOpen === undefined ? undefined : "menu"}
+      aria-expanded={menuOpen}
       title={label}
       disabled={disabled}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (menuOpen !== false || e.key !== "ArrowDown") return;
+        e.preventDefault();
+        onClick();
+      }}
     >
       {children}
     </button>
@@ -856,37 +868,25 @@ function MoreMenu({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    function handlePointerDown(e: PointerEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) onOpenChange(false);
-    }
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onOpenChange(false);
-    }
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open, onOpenChange]);
+  useDismiss(rootRef, open, () => onOpenChange(false));
 
   return (
     <div className="chai-result-card__more" ref={rootRef}>
-      <ResultIconButton variant="pill" label="More" active={open} disabled={disabled} onClick={() => onOpenChange(!open)}>
+      <ResultIconButton variant="pill" label="More" menuOpen={open} disabled={disabled} onClick={() => onOpenChange(!open)}>
         <MoreHorizIcon />
       </ResultIconButton>
       {open && (
-        <ul className="chai-result-card__more-menu" role="menu">
+        <ul className="chai-result-card__more-menu" role="menu" aria-label="More">
           {actions.map((action) => (
             <li key={action.id} role="none">
               <button
                 type="button"
                 role="menuitem"
+                tabIndex={-1}
                 className="chai-result-card__more-menu-item"
                 onClick={() => {
                   onOpenChange(false);
+                  focusMenuTrigger(rootRef.current);
                   onSelect(action);
                 }}
               >

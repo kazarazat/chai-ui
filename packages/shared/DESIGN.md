@@ -274,6 +274,13 @@ showing.
   lose any indication of where they are. Only hide them on showcase or
   preview surfaces, like the docs site's component previews, not in a
   production app. Don't set `tabIndex={-1}` on CHAI controls either.
+- **Menus work by keyboard**, following the WAI-ARIA patterns. The attach
+  menu and `ResultCard`'s More menu are menu buttons: focus moves to the
+  first item, arrow keys, Home, End and typing a letter move it, and Tab
+  closes the menu. `SearchMenu` (the Model and option menus) is a popover:
+  focus moves to its first control (on a touch screen, not to the search
+  field, which would open the keyboard), and Tab moves through it. In both,
+  Escape or a pick returns focus to the button that opened it.
 - Streaming text is `aria-busy` until it settles, so screen readers read
   the finished text once instead of every chunk.
 - **Supports WCAG 2.2 AA.** Chai's components are built to support WCAG 2.2 AA and are tested

@@ -10,7 +10,7 @@ import "@material/web/textfield/outlined-text-field.js";
 import { computed, nextTick, ref, watch } from "vue";
 import { useDismiss } from "../dismiss.js";
 import { CheckIcon } from "../icons.js";
-import { menuOpensAbove, type MenuPlacement } from "@chai-ui/core";
+import { focusMenuTrigger, menuOpensAbove, type MenuPlacement } from "@chai-ui/core";
 import Toggle from "./Toggle.vue";
 import type { SearchMenuOption, SearchMenuSection, SearchMenuToggleHeader } from "./search-menu.js";
 
@@ -83,7 +83,14 @@ const groups = computed(() => {
 const hasAnyOption = computed(() => groups.value.some((g) => g.options.length > 0));
 const isSelected = (id: string) => (Array.isArray(props.value) ? props.value.includes(id) : id === props.value);
 
+// The clear button goes away with the text: keep focus in the field.
+function clearSearch(e: Event) {
+  search.value = "";
+  (e.currentTarget as HTMLElement).closest<HTMLElement>("md-outlined-text-field")?.focus();
+}
+
 function pick(option: T) {
+  if (!props.multiple) focusMenuTrigger(root.value);
   emit("select", option);
   if (!props.multiple) close();
 }
@@ -132,7 +139,7 @@ function pick(option: T) {
             <path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
           </svg>
         </span>
-        <button v-if="search" type="button" slot="trailing-icon" class="chai-search-menu__clear" aria-label="Clear search" @click="search = ''">
+        <button v-if="search" type="button" slot="trailing-icon" class="chai-search-menu__clear" aria-label="Clear search" @click="clearSearch">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" />
             <path d="m9 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />

@@ -46,6 +46,7 @@ behavior as small framework-free stores. No framework, no rendering:
 - `media-actions.ts` — download and share for generated media.
 - `code-reply.ts` — code in a text result: `parseReply` (the explanation and fenced blocks), each block's language name and file extension, what Download saves (`textDownload`), and `highlightCode` (highlight.js, loaded on first use).
 - `menu-placement.ts` — which way a component's menus open from their trigger.
+- `menu-focus.ts` — `trackOpenMenu`, what every inline menu runs while open: focus in and back out, arrow keys and type-to-jump, and closing on Escape, a press outside or focus leaving.
 - `media-analyzer.ts` — `createMediaAnalyzerStore`, what `useMediaAnalyzer` wraps.
 - `server/` — `createChaiHandler` (`chai-handler.ts`) and `toNodeHandler` (`node.ts`), exported from `@chai-ui/core/server` (server-only).
 
